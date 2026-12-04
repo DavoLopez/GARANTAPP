@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GARANTAPP · Worten Soluciona - Tarifas de Extensión de Garantía</title>
+    <!-- Favicon SVG Personalizado con Candado (GARANTAPP) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FF1E2D'/%3E%3Cstop offset='100%25' stop-color='%23B8000B'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M22 28v-6a10 10 0 0 1 20 0v6' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round'/%3E%3Crect x='16' y='28' width='32' height='24' rx='6' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='38' r='3.2' fill='%23E30613'/%3E%3Cpath d='M32 40v5' stroke='%23E30613' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        worten: {
+                            red: '#E30613',
+                            darkred: '#B8000B',
+                            lightred: '#FFF0F1',
+                            dark: '#18181B',
+                            gray: '#F4F4F5'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+        }
+        /* Custom Scrollbar for smooth aesthetic */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .card-hover {
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(227, 6, 19, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 sm:h-20">
+                <!-- Brand Logo & Title -->
+                <div class="flex items-center space-x-3 sm:space-x-4">
+                    <div class="bg-worten-red text-white font-extrabold text-xl sm:text-2xl tracking-tight px-3.5 py-1.5 rounded-lg shadow-sm select-none flex items-center gap-2">
+                        <i data-lucide="lock" class="w-5 h-5 text-white"></i>
+                        <span>GARANTAPP</span>
+                    </div>
+                    <div class="border-l border-slate-300 pl-3 sm:pl-4">
+                        <span class="block text-sm sm:text-base font-bold text-slate-900 leading-tight">Worten Soluciona</span>
+                        <span class="block text-xs text-slate-500 font-medium">Buscador de Extensión de Garantía</span>
+                    </div>
+                </div>
+
+                <!-- Right Actions: Legal Links & Admin Access -->
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="openLegalModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+                        <i data-lucide="scale" class="w-4 h-4 text-worten-red"></i>
+                        <span>Garantía Legal (UE / España)</span>
+                    </button>
+                    
+                    <button id="adminToggleBtn" onclick="handleAdminButtonClick()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all shadow-sm bg-slate-900 text-white hover:bg-slate-800">
+                        <i id="adminLockIcon" data-lucide="lock" class="w-4 h-4"></i>
+                        <span id="adminBtnText">Modo Admin</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Control Banner (Visible only when logged in) -->
+    <div id="adminBanner" class="hidden bg-amber-50 border-b border-amber-200 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-amber-900">
+                <span class="flex h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                <p class="text-xs sm:text-sm font-medium">
+                    <strong>Modo Administrador Activo:</strong> Puedes editar precios directamente. Los cambios se guardan en este navegador y puedes exportar el archivo actualizado para GitHub.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button onclick="exportUpdatedHTMLForGitHub()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors" title="Descarga este archivo HTML con los nuevos precios incrustados para subirlo a GitHub">
+                    <i data-lucide="github" class="w-3.5 h-3.5"></i>
+                    <span>Exportar HTML para GitHub</span>
+                </button>
+                <button onclick="resetToFactoryDefaults()" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-medium rounded-lg transition-colors" title="Restaurar precios originales">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>Restaurar</span>
+                </button>
+                <button onclick="logoutAdmin()" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-lg transition-colors">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Salir</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- Mobile Legal Button -->
+        <div class="md:hidden mb-4 flex justify-between items-center bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
+            <span class="text-xs font-medium text-slate-600">Normativa oficial vigente:</span>
+            <button onclick="openLegalModal()" class="inline-flex items-center gap-1 text-xs font-bold text-worten-red">
+                <i data-lucide="scale" class="w-3.5 h-3.5"></i>
+                <span>Ver Garantía Legal</span>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- Left Sidebar: Alphabetical Appliance Directory -->
+            <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col lg:sticky lg:top-24 max-h-[calc(100vh-7rem)]">
+                <div class="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/70">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                            <i data-lucide="list-filter" class="w-4 h-4 text-worten-red"></i>
+                            <span>Categorías (A - Z)</span>
+                        </h2>
+                        <span id="categoryCountBadge" class="text-xs font-semibold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">0</span>
+                    </div>
+                    
+                    <!-- Search Input -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            placeholder="Buscar electrodoméstico..." 
+                            class="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-worten-red focus:border-worten-red transition-all"
+                            oninput="filterCategories()"
+                        >
+                        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Quick Alphabet Filter Bar -->
+                    <div id="alphabetBar" class="flex flex-wrap gap-1 mt-3 pt-2 border-t border-slate-200/70">
+                        <!-- Dynamically populated A-Z pills -->
+                    </div>
+                </div>
+
+                <!-- Scrollable Category List -->
+                <div id="categoryList" class="overflow-y-auto divide-y divide-slate-100 flex-1 min-h-[240px] max-h-[380px] lg:max-h-[540px]">
+                    <!-- Dynamically populated items -->
+                </div>
+            </aside>
+
+            <!-- Right Main Content: Warranty Tiers (+1 Year & +3 Years) -->
+            <section class="lg:col-span-8 space-y-6">
+                
+                <!-- Empty / Welcome State -->
+                <div id="welcomeState" class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 text-center shadow-sm">
+                    <div class="w-16 h-16 bg-worten-lightred text-worten-red rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="shield-check" class="w-8 h-8"></i>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Consulta de Extensiones de Garantía Worten</h1>
+                    <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto mb-6">
+                        Selecciona un tipo de electrodoméstico o dispositivo en el listado alfabético de la izquierda para visualizar los tramos de precio, SKUs y tarifas para <strong>+1 año</strong> y <strong>+3 años</strong> adicionales.
+                    </p>
+                    <div class="inline-flex flex-wrap justify-center gap-3 text-xs text-slate-500 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200/80">
+                        <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> Ordenado A-Z</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="mouse-pointer-click" class="w-4 h-4 text-worten-red"></i> Haz clic en una tarifa para ver coberturas</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="edit-3" class="w-4 h-4 text-amber-600"></i> Edición de precios con clave Admin</span>
+                    </div>
+                </div>
+
+                <!-- Selected Appliance Warranty Display -->
+                <div id="warrantyDetailView" class="hidden space-y-6">
+                    
+                    <!-- Header Banner for Selected Category -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-xs font-semibold text-worten-red uppercase tracking-wider mb-1">
+                                <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+                                <span id="selectedCategoryDepartment">Categoría Seleccionada</span>
+                            </div>
+                            <h2 id="selectedCategoryTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">Nombre Categoría</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                                Haz clic sobre cualquier tarjeta de garantía para consultar las condiciones y coberturas oficiales de Worten Soluciona.
+                            </p>
+                        </div>
+                        <button onclick="openCoverageModal(null)" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-worten-lightred hover:bg-red-100 text-worten-red font-semibold text-xs sm:text-sm rounded-xl transition-colors border border-red-200/60">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                            <span>Condiciones Generales</span>
+                        </button>
+                    </div>
+
+                    <!-- Two-Column Comparison: +1 Year vs +3 Years -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        
+                        <!-- Column +1 Year -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center font-bold text-sm">
+                                        +1
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-base leading-tight">Extensión +1 Año</h3>
+                                        <p class="text-xs text-slate-300">Adicional a la garantía legal</p>
+                                    </div>
+                                </div>
+                                <span id="count1Year" class="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-full">0 tramos</span>
+                            </div>
+                            <div id="list1Year" class="p-4 sm:p-5 space-y-3 flex-1 bg-slate-50/40">
+                                <!-- Cards populated via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Column +3 Years -->
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                            <div class="bg-worten-red text-white px-5 py-4 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center font-bold text-sm">
+                                        +3
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-base leading-tight">Extensión +3 Años</h3>
+                                        <p class="text-xs text-red-100">Adicional a la garantía legal</p>
+                                    </div>
+                                </div>
+                                <span id="count3Years" class="text-xs font-semibold bg-black/20 px-2.5 py-1 rounded-full">0 tramos</span>
+                            </div>
+                            <div id="list3Years" class="p-4 sm:p-5 space-y-3 flex-1 bg-slate-50/40">
+                                <!-- Cards populated via JS -->
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Quick Legal Footer Note -->
+                    <div class="bg-blue-50/80 border border-blue-200/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <i data-lucide="info" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+                            <div class="text-xs sm:text-sm text-blue-950">
+                                <p class="font-semibold">Información sobre Garantía Legal y Extensión</p>
+                                <p class="text-blue-800/90 mt-0.5">
+                                    En España y la Unión Europea, los bienes nuevos cuentan con <strong>3 años de garantía legal</strong> obligatoria (Real Decreto-ley 7/2021). La Extensión de Garantía Worten entra en vigor al día siguiente de finalizar dicha garantía legal.
+                                </p>
+                            </div>
+                        </div>
+                        <button onclick="openLegalModal()" class="shrink-0 text-xs font-bold text-blue-700 hover:text-blue-900 underline underline-offset-2">
+                            Ver enlaces oficiales →
+                        </button>
+                    </div>
+
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <p>© Herramienta de Consulta de Tarifas y Coberturas - <strong>Worten Soluciona</strong>.</p>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_es.htm" target="_blank" rel="noopener noreferrer" class="hover:text-worten-red transition-colors flex items-center gap-1">
+                    <span>Garantías UE (Your Europe)</span>
+                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+                <a href="https://administracion.gob.es/en/tu-espacio-europeo/derechos-obligaciones/ciudadanos/consumidores/compraventa/garantias" target="_blank" rel="noopener noreferrer" class="hover:text-worten-red transition-colors flex items-center gap-1">
+                    <span>Gobierno de España</span>
+                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: OFFICIAL WORTEN COVERAGE DETAILS                             -->
+    <!-- ===================================================================== -->
+    <div id="coverageModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <!-- Modal Header -->
+            <div class="bg-worten-red text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white text-worten-red font-extrabold px-2.5 py-1 rounded text-sm">worten</div>
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg leading-tight">Coberturas de Extensión de Garantía</h3>
+                        <p id="modalSelectedWarrantySubtitle" class="text-xs text-red-100">Condiciones generales y Nota informativa</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('coverageModal')" class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Selected SKU Highlight Box (Shown when clicking a specific warranty card) -->
+            <div id="modalWarrantyHighlight" class="hidden bg-slate-50 border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-xs font-semibold text-slate-500 uppercase block">Garantía Seleccionada</span>
+                    <span id="modalWarrantyTitle" class="text-sm font-bold text-slate-900">Electrodoméstico - Tramo</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="modalWarrantySku" class="text-xs font-mono bg-white border border-slate-300 px-2.5 py-1 rounded-md text-slate-700">SKU: 0000000</span>
+                    <span id="modalWarrantyPrice" class="text-base font-extrabold text-worten-red">0,00 €</span>
+                </div>
+            </div>
+
+            <!-- Modal Body (Scrollable Official Conditions) -->
+            <div class="p-6 max-h-[68vh] overflow-y-auto space-y-5 text-sm text-slate-700 leading-relaxed">
+                
+                <!-- Key Highlights Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center gap-2 font-bold text-emerald-900 mb-1">
+                            <i data-lucide="calendar-plus" class="w-4 h-4 text-emerald-600"></i>
+                            <span>Plazo de Contratación</span>
+                        </div>
+                        <p class="text-xs text-emerald-800">Puede adquirirse junto al producto o durante los <strong>30 días posteriores</strong> a la compra. Entra en vigor al día siguiente de caducar la garantía legal (3 años).</p>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center gap-2 font-bold text-emerald-900 mb-1">
+                            <i data-lucide="wrench" class="w-4 h-4 text-emerald-600"></i>
+                            <span>0 € en Reparaciones</span>
+                        </div>
+                        <p class="text-xs text-emerald-800">Cubre piezas, mano de obra, envíos y transportes por averías mecánicas o eléctricas sin cargo adicional para el cliente.</p>
+                    </div>
+                </div>
+
+                <!-- What is Covered -->
+                <div>
+                    <h4 class="font-bold text-slate-900 text-base flex items-center gap-2 mb-2.5">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
+                        <span>¿Qué incluye la Extensión de Garantía Worten?</span>
+                    </h4>
+                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-worten-red">1.</span>
+                            <span><strong>Reparación o sustitución de componentes:</strong> Derecho a reparación sin cargo (incluyendo mano de obra, piezas, envíos y transportes) ante averías mecánicas o eléctricas ocurridas tras finalizar la garantía legal.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-worten-red">2.</span>
+                            <span><strong>Sustitución por Pérdida Total o reparación inviable:</strong> Si el coste de reparación supera el valor comercial del producto, Worten sustituirá el artículo por uno nuevo idéntico o de características técnicas equivalentes (hasta el valor de adquisición original). El nuevo artículo contará con su propia garantía legal de 3 años.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-worten-red">3.</span>
+                            <span><strong>Sustitución directa en artículos de menor importe:</strong> Para artículos menores a <strong>100 €</strong> en Pequeño Electrodoméstico y menores a <strong>50 €</strong> en MP3/MP4/GPS, informática fija y telefonía fija declarados pérdida total, se procederá a la sustitución directa por uno equivalente.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="font-bold text-worten-red">4.</span>
+                            <span><strong>Asistencia a domicilio sin coste adicional:</strong> En <strong>Grandes Electrodomésticos</strong> la intervención técnica se realiza en el domicilio del cliente. En <strong>TVs de más de 32 pulgadas</strong> se realiza recogida y posterior entrega a domicilio sin coste. El resto puede entregarse en cualquier tienda Worten o solicitar atención domiciliaria.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Exclusions -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                    <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-2">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+                        <span>Principales Exclusiones (No cubierto)</span>
+                    </h4>
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-slate-600 list-disc pl-4">
+                        <li>Mantenimiento, limpieza, recarga de gas o revisiones periódicas.</li>
+                        <li>Uso profesional o distinto al uso particular habitual.</li>
+                        <li>Daños por oxidación, corrosión, humedad o plagas.</li>
+                        <li>Accesorios y consumibles (filtros, cables, baterías, mandos, cargadores).</li>
+                        <li>Problemas de software, pérdida de datos o copias de seguridad.</li>
+                        <li>Deficiencias del suministro eléctrico o transportes ajenos a Worten.</li>
+                        <li>Daños estéticos (esmaltes, pinturas, cromados) o efecto <em>Burn-In</em> en pantallas OLED/LED.</li>
+                        <li>Golpes, caídas, mal uso accidental o manipulación por terceros ajenos a Worten.</li>
+                    </ul>
+                </div>
+
+                <!-- Support Info -->
+                <div class="text-xs text-slate-500 bg-red-50/60 border border-red-100 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                    <div>
+                        <strong class="text-slate-800 block mb-0.5">¿Cómo solicitar asistencia en caso de avería?</strong>
+                        <span>Presenta la factura del producto y de la Extensión de Garantía en tienda o accede al Centro de Soporte online.</span>
+                    </div>
+                    <a href="https://canarias.worten.es/ayuda" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-semibold text-worten-red hover:bg-red-50 transition-colors">
+                        Soporte Worten
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-end">
+                <button onclick="closeModal('coverageModal')" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition-colors">
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: LEGAL GUARANTEES (EU & SPAIN GOVERNMENT LINKS)               -->
+    <!-- ===================================================================== -->
+    <div id="legalModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="scale" class="w-5 h-5 text-worten-red"></i>
+                    <h3 class="font-bold text-base sm:text-lg">Normativa de Garantía Legal</h3>
+                </div>
+                <button onclick="closeModal('legalModal')" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 text-sm text-slate-700">
+                <p>
+                    La <strong>Extensión de Garantía Worten (+1 o +3 años)</strong> es un servicio comercial adicional e independiente que comienza <strong>una vez finalizada la garantía legal obligatoria</strong> del fabricante/vendedor.
+                </p>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs text-slate-600">
+                    <p>• <strong>Garantía Legal en España:</strong> 3 años para productos nuevos adquiridos a partir del 1 de enero de 2022 (Real Decreto-ley 7/2021).</p>
+                    <p>• <strong>Garantía Comercial Worten Soluciona:</strong> Amplía la protección a un total de <strong>4 años</strong> (con extensión +1 año) o <strong>6 años</strong> (con extensión +3 años).</p>
+                </div>
+
+                <div class="space-y-3 pt-2">
+                    <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500">Enlaces Oficiales de Consulta</h4>
+                    
+                    <a href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_es.htm" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition-all group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0">
+                                UE
+                            </div>
+                            <div>
+                                <span class="font-bold text-slate-900 block group-hover:text-blue-700">Garantías Legales en la Unión Europea</span>
+                                <span class="text-xs text-slate-500 break-all">europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_es.htm</span>
+                            </div>
+                        </div>
+                        <i data-lucide="external-link" class="w-4 h-4 text-slate-400 group-hover:text-blue-600 shrink-0 ml-2"></i>
+                    </a>
+
+                    <a href="https://administracion.gob.es/en/tu-espacio-europeo/derechos-obligaciones/ciudadanos/consumidores/compraventa/garantias" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-worten-red hover:bg-red-50/30 transition-all group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs shrink-0">
+                                GOB
+                            </div>
+                            <div>
+                                <span class="font-bold text-slate-900 block group-hover:text-worten-red">Políticas de Garantía - Gobierno de España</span>
+                                <span class="text-xs text-slate-500 break-all">administracion.gob.es/.../consumidores/compraventa/garantias</span>
+                            </div>
+                        </div>
+                        <i data-lucide="external-link" class="w-4 h-4 text-slate-400 group-hover:text-worten-red shrink-0 ml-2"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-end">
+                <button onclick="closeModal('legalModal')" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: ADMIN LOGIN MODAL                                            -->
+    <!-- ===================================================================== -->
+    <div id="adminLoginModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Acceso Administrador</h3>
+                        <p class="text-xs text-slate-500">Introduce la clave para editar tarifas</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('adminLoginModal')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitAdminLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label for="adminPasswordInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Contraseña de Administrador</label>
+                    <div class="relative">
+                        <input 
+                            type="password" 
+                            id="adminPasswordInput" 
+                            required
+                            placeholder="••••••••••••"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-worten-red focus:border-worten-red pr-10"
+                        >
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i id="eyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p id="loginErrorMsg" class="hidden text-xs font-semibold text-red-600 mt-2 flex items-center gap-1">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                        <span>Contraseña incorrecta. Inténtalo de nuevo.</span>
+                    </p>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('adminLoginModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2 bg-worten-red hover:bg-worten-darkred text-white text-sm font-semibold rounded-xl shadow-sm transition-colors">
+                        Desbloquear Edición
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: EDIT WARRANTY PRICE MODAL                                   -->
+    <!-- ===================================================================== -->
+    <div id="editPriceModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-amber-500 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="edit-3" class="w-5 h-5"></i>
+                    <h3 class="font-bold text-base">Editar Precio de Garantía</h3>
+                </div>
+                <button onclick="closeModal('editPriceModal')" class="text-white/80 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveEditedPrice(event)" class="p-6 space-y-4">
+                <input type="hidden" id="editItemId">
+                
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1">
+                    <span id="editCategoryLabel" class="text-xs font-bold text-worten-red uppercase block">Categoría</span>
+                    <p id="editTierLabel" class="text-sm font-semibold text-slate-900">Tramo de precio</p>
+                    <div class="flex items-center gap-3 text-xs text-slate-500 pt-1">
+                        <span id="editDurationLabel" class="font-medium bg-white px-2 py-0.5 rounded border border-slate-200">+1 Año</span>
+                        <span id="editSkuLabel" class="font-mono">SKU: 0000000</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="editNewPriceInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                        Nuevo Precio de la Garantía (€)
+                    </label>
+                    <div class="relative">
+                        <input 
+                            type="number" 
+                            id="editNewPriceInput" 
+                            step="0.01" 
+                            min="0" 
+                            required
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 pr-10"
+                        >
+                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">€</span>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 text-blue-800 text-xs p-3 rounded-xl flex items-start gap-2">
+                    <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-blue-600"></i>
+                    <span>Al guardar, se actualizará inmediatamente en el navegador. Recuerda usar el botón <strong>"Exportar HTML para GitHub"</strong> en la barra superior si deseas subir los cambios permanentes a tu repositorio.</span>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('editPriceModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors">
+                        Guardar Precio
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- DATA & APPLICATION LOGIC                                              -->
+    <!-- ===================================================================== -->
+    <script id="warranty-data-script">
+        // Base de datos maestra extraída 100% fiel de "garantias worten.txt"
+        // Este bloque se actualiza automáticamente al pulsar "Exportar HTML para GitHub"
+        const DEFAULT_WARRANTY_DATA = [
+            // AUDIO Y VIDEO (TECNOLOGIA)
+            { id: 1, department: "TECNOLOGIA", category: "Audio y Vídeo", years: 1, minPrice: 0, maxPrice: 49.99, tierLabel: "Hasta 49,99 €", description: "GE 1A AUDIO/VIDEO ATE 49,99 CAN", sku: "7510178", warrantyPrice: 5.99 },
+            { id: 2, department: "TECNOLOGIA", category: "Audio y Vídeo", years: 1, minPrice: 50, maxPrice: 99.99, tierLabel: "50 € - 99,99 €", description: "GE 1A AUDIO/VIDEO 50-99,99 CAN", sku: "7510179", warrantyPrice: 10.99 },
+            { id: 3, department: "TECNOLOGIA", category: "Audio y Vídeo", years: 1, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 1A AUDIO/VIDEO 100-199,99 CAN", sku: "7510180", warrantyPrice: 15.99 },
+            { id: 4, department: "TECNOLOGIA", category: "Audio y Vídeo", years: 1, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 1A AUDIO/VIDEO 200-399,99 CAN", sku: "7510181", warrantyPrice: 21.99 },
+            { id: 5, department: "TECNOLOGIA", category: "Audio y Vídeo", years: 1, minPrice: 400, maxPrice: 1500, tierLabel: "400 € - 1.500 €", description: "GE 1A AUDIO/VIDEO 400-1500 CAN", sku: "7510182", warrantyPrice: 42.99 },
+            { id: 6, department: "TECNOLOGIA", category: "Audio y Vídeo", years: 3, minPrice: 0, maxPrice: 49.99, tierLabel: "Hasta 49,99 €", description: "GE 3A AUDIO/VIDEO ATE 49,99 CAN", sku: "7510183", warrantyPrice: 13.99 },
+            { id: 7, department: "TECNOLOGIA", category: "Audio y Vídeo", years: 3, minPrice: 50, maxPrice: 99.99, tierLabel: "50 € - 99,99 €", description: "GE 3A AUDIO/VIDEO 50-99,99 CAN", sku: "7510184", warrantyPrice: 26.99 },
+            { id: 8, department: "TECNOLOGIA", category: "Audio y Vídeo", years: 3, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 3A AUDIO/VIDEO 100-199,99 CAN", sku: "7510185", warrantyPrice: 36.99 },
+            { id: 9, department: "TECNOLOGIA", category: "Audio y Vídeo", years: 3, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 3A AUDIO/VIDEO 200-399,99 CAN", sku: "7510186", warrantyPrice: 42.99 },
+            { id: 10, department: "TECNOLOGIA", category: "Audio y Vídeo", years: 3, minPrice: 400, maxPrice: 1500, tierLabel: "400 € - 1.500 €", description: "GE 3A AUDIO/VIDEO 400-1500 CAN", sku: "7510187", warrantyPrice: 104.99 },
+
+            // CONSOLAS (TECNOLOGIA)
+            { id: 11, department: "TECNOLOGIA", category: "Consolas", years: 1, minPrice: 0, maxPrice: 99.99, tierLabel: "Hasta 99,99 €", description: "GE 1A CONSOLA HASTA 99,99 CAN", sku: "7509906", warrantyPrice: 10.99 },
+            { id: 12, department: "TECNOLOGIA", category: "Consolas", years: 1, minPrice: 100, maxPrice: 149.99, tierLabel: "100 € - 149,99 €", description: "GE 1A CONSOLA 100-149,99 CAN", sku: "7509907", warrantyPrice: 16.99 },
+            { id: 13, department: "TECNOLOGIA", category: "Consolas", years: 1, minPrice: 150, maxPrice: 249.99, tierLabel: "150 € - 249,99 €", description: "GE 1A CONSOLA 150-249,99 CAN", sku: "7509908", warrantyPrice: 19.99 },
+            { id: 14, department: "TECNOLOGIA", category: "Consolas", years: 1, minPrice: 250, maxPrice: 499.99, tierLabel: "250 € - 499,99 €", description: "GE 1A CONSOLA 250-499,99 CAN", sku: "7509909", warrantyPrice: 28.99 },
+            { id: 15, department: "TECNOLOGIA", category: "Consolas", years: 1, minPrice: 500, maxPrice: 1000, tierLabel: "500 € - 1.000 €", description: "GE 1A CONSOLA 500-1000 CAN", sku: "7509910", warrantyPrice: 42.99 },
+            { id: 16, department: "TECNOLOGIA", category: "Consolas", years: 3, minPrice: 0, maxPrice: 99.99, tierLabel: "Hasta 99,99 €", description: "GE 3A CONSOLA HASTA 99,99 CAN", sku: "7509911", warrantyPrice: 24.99 },
+            { id: 17, department: "TECNOLOGIA", category: "Consolas", years: 3, minPrice: 100, maxPrice: 149.99, tierLabel: "100 € - 149,99 €", description: "GE 3A CONSOLA 100-149,99 CAN", sku: "7509912", warrantyPrice: 26.99 },
+            { id: 18, department: "TECNOLOGIA", category: "Consolas", years: 3, minPrice: 150, maxPrice: 249.99, tierLabel: "150 € - 249,99 €", description: "GE 3A CONSOLA 150-249,99 CAN", sku: "7509913", warrantyPrice: 37.99 },
+            { id: 19, department: "TECNOLOGIA", category: "Consolas", years: 3, minPrice: 250, maxPrice: 499.99, tierLabel: "250 € - 499,99 €", description: "GE 3A CONSOLA 250-499,99 CAN", sku: "7509914", warrantyPrice: 59.99 },
+            { id: 20, department: "TECNOLOGIA", category: "Consolas", years: 3, minPrice: 500, maxPrice: 1000, tierLabel: "500 € - 1.000 €", description: "GE 3A CONSOLA 500-1000 CAN", sku: "7509915", warrantyPrice: 84.99 },
+
+            // DRONE / HOVERBOARD (TECNOLOGIA)
+            { id: 21, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 1, minPrice: 0, maxPrice: 99.99, tierLabel: "Hasta 99,99 €", description: "GE 1A DRONE/HOVERB HASTA 99,99 CAN", sku: "7509982", warrantyPrice: 9.99 },
+            { id: 22, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 1, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 1A DRONE/HOVERB 100-199,99 CAN", sku: "7509983", warrantyPrice: 19.99 },
+            { id: 23, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 1, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 1A DRONE/HOVERB 200-399,99 CAN", sku: "7509984", warrantyPrice: 29.99 },
+            { id: 24, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 1, minPrice: 400, maxPrice: 599.99, tierLabel: "400 € - 599,99 €", description: "GE 1A DRONE/HOVERB 400-599,99 CAN", sku: "7509985", warrantyPrice: 39.99 },
+            { id: 25, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 1, minPrice: 600, maxPrice: 999.99, tierLabel: "600 € - 999,99 €", description: "GE 1A DRONE/HOVERB 600-999,99 CAN", sku: "7509986", warrantyPrice: 49.99 },
+            { id: 26, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 1, minPrice: 1000, maxPrice: 1499.99, tierLabel: "1.000 € - 1.499,99 €", description: "GE 1A DRONE/HOVERB 1000-1499,99 CAN", sku: "7509987", warrantyPrice: 59.99 },
+            { id: 27, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 1, minPrice: 1500, maxPrice: 2500, tierLabel: "1.500 € - 2.500 €", description: "GE 1A DRONE/HOVERB 1500-2500 CAN", sku: "7509988", warrantyPrice: 69.99 },
+            { id: 28, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 3, minPrice: 0, maxPrice: 99.99, tierLabel: "Hasta 99,99 €", description: "GE 3A DRONE/HOVERB HASTA 99,99 CAN", sku: "7509989", warrantyPrice: 15.99 },
+            { id: 29, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 3, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 3A DRONE/HOVERB 100-199,99 CAN", sku: "7509990", warrantyPrice: 39.99 },
+            { id: 30, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 3, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 3A DRONE/HOVERB 200-399,99 CAN", sku: "7509991", warrantyPrice: 59.99 },
+            { id: 31, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 3, minPrice: 400, maxPrice: 599.99, tierLabel: "400 € - 599,99 €", description: "GE 3A DRONE/HOVERB 400-599,99 CAN", sku: "7509992", warrantyPrice: 79.99 },
+            { id: 32, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 3, minPrice: 600, maxPrice: 999.99, tierLabel: "600 € - 999,99 €", description: "GE 3A DRONE/HOVERB 600-999,99 CAN", sku: "7509993", warrantyPrice: 99.99 },
+            { id: 33, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 3, minPrice: 1000, maxPrice: 1499.99, tierLabel: "1.000 € - 1.499,99 €", description: "GE 3A DRONE/HOVERB 1000-1499,99 CAN", sku: "7509994", warrantyPrice: 119.99 },
+            { id: 34, department: "TECNOLOGIA", category: "Drone / Hoverboard", years: 3, minPrice: 1500, maxPrice: 2500, tierLabel: "1.500 € - 2.500 €", description: "GE 3A DRONE/HOVERB 1500-2500 CAN", sku: "7509995", warrantyPrice: 139.99 },
+
+            // FOTOGRAFIA (TECNOLOGIA)
+            { id: 35, department: "TECNOLOGIA", category: "Fotografía", years: 1, minPrice: 0, maxPrice: 99.99, tierLabel: "Hasta 99,99 €", description: "GE 1A FOTO HASTA 99,99 CAN", sku: "7510286", warrantyPrice: 10.99 },
+            { id: 36, department: "TECNOLOGIA", category: "Fotografía", years: 1, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 1A FOTO 100-199,99 CAN", sku: "7510287", warrantyPrice: 15.99 },
+            { id: 37, department: "TECNOLOGIA", category: "Fotografía", years: 1, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 1A FOTO 200-399,99 CAN", sku: "7510288", warrantyPrice: 21.99 },
+            { id: 38, department: "TECNOLOGIA", category: "Fotografía", years: 1, minPrice: 400, maxPrice: 699.99, tierLabel: "400 € - 699,99 €", description: "GE 1A FOTO 400-699,99 CAN", sku: "7510289", warrantyPrice: 31.99 },
+            { id: 39, department: "TECNOLOGIA", category: "Fotografía", years: 1, minPrice: 700, maxPrice: 999.99, tierLabel: "700 € - 999,99 €", description: "GE 1A FOTO 700-999,99 CAN", sku: "7510290", warrantyPrice: 42.99 },
+            { id: 40, department: "TECNOLOGIA", category: "Fotografía", years: 1, minPrice: 1000, maxPrice: 1499.99, tierLabel: "1.000 € - 1.499,99 €", description: "GE 1A FOTO 1000-1499,99 CAN", sku: "7510291", warrantyPrice: 63.99 },
+            { id: 41, department: "TECNOLOGIA", category: "Fotografía", years: 1, minPrice: 1500, maxPrice: 5000, tierLabel: "1.500 € - 5.000 €", description: "GE 1A FOTO 1500-5000 CAN", sku: "7510292", warrantyPrice: 84.99 },
+            { id: 42, department: "TECNOLOGIA", category: "Fotografía", years: 3, minPrice: 0, maxPrice: 99.99, tierLabel: "Hasta 99,99 €", description: "GE 3A FOTO HASTA 99,99 CAN", sku: "7510293", warrantyPrice: 21.99 },
+            { id: 43, department: "TECNOLOGIA", category: "Fotografía", years: 3, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 3A FOTO 100-199,99 CAN", sku: "7510294", warrantyPrice: 31.99 },
+            { id: 44, department: "TECNOLOGIA", category: "Fotografía", years: 3, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 3A FOTO 200-399,99 CAN", sku: "7510295", warrantyPrice: 42.99 },
+            { id: 45, department: "TECNOLOGIA", category: "Fotografía", years: 3, minPrice: 400, maxPrice: 699.99, tierLabel: "400 € - 699,99 €", description: "GE 3A FOTO 400-699,99 CAN", sku: "7510296", warrantyPrice: 63.99 },
+            { id: 46, department: "TECNOLOGIA", category: "Fotografía", years: 3, minPrice: 700, maxPrice: 999.99, tierLabel: "700 € - 999,99 €", description: "GE 3A FOTO 700-999,99 CAN", sku: "7510297", warrantyPrice: 94.99 },
+            { id: 47, department: "TECNOLOGIA", category: "Fotografía", years: 3, minPrice: 1000, maxPrice: 1499.99, tierLabel: "1.000 € - 1.499,99 €", description: "GE 3A FOTO 1000-1499,99 CAN", sku: "7510298", warrantyPrice: 136.99 },
+            { id: 48, department: "TECNOLOGIA", category: "Fotografía", years: 3, minPrice: 1500, maxPrice: 5000, tierLabel: "1.500 € - 5.000 €", description: "GE 3A FOTO 1500-5000 CAN", sku: "7510299", warrantyPrice: 158.99 },
+
+            // GRANDES ELECTRODOMÉSTICOS (GAE)
+            { id: 49, department: "GAE", category: "Grandes Electrodomésticos", years: 1, minPrice: 0, maxPrice: 99.99, tierLabel: "Hasta 99,99 €", description: "GE 1A GAE HASTA 99,99 CAN", sku: "7509750", warrantyPrice: 10.99 },
+            { id: 50, department: "GAE", category: "Grandes Electrodomésticos", years: 1, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 1A GAE 100-199,99 CAN", sku: "7509751", warrantyPrice: 15.99 },
+            { id: 51, department: "GAE", category: "Grandes Electrodomésticos", years: 1, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 1A GAE 200-399,99 CAN", sku: "7509752", warrantyPrice: 20.99 },
+            { id: 52, department: "GAE", category: "Grandes Electrodomésticos", years: 1, minPrice: 400, maxPrice: 599.99, tierLabel: "400 € - 599,99 €", description: "GE 1A GAE 400-599,99 CAN", sku: "7509753", warrantyPrice: 30.99 },
+            { id: 53, department: "GAE", category: "Grandes Electrodomésticos", years: 1, minPrice: 600, maxPrice: 999.99, tierLabel: "600 € - 999,99 €", description: "GE 1A GAE 600-999,99 CAN", sku: "7509754", warrantyPrice: 42.99 },
+            { id: 54, department: "GAE", category: "Grandes Electrodomésticos", years: 1, minPrice: 1000, maxPrice: 1499.99, tierLabel: "1.000 € - 1.499,99 €", description: "GE 1A GAE 1000-1499,99 CAN", sku: "7509755", warrantyPrice: 52.99 },
+            { id: 55, department: "GAE", category: "Grandes Electrodomésticos", years: 1, minPrice: 1500, maxPrice: 2500, tierLabel: "1.500 € - 2.500 €", description: "GE 1A GAE 1500-2500 CAN", sku: "7509756", warrantyPrice: 84.99 },
+            { id: 56, department: "GAE", category: "Grandes Electrodomésticos", years: 1, minPrice: 2500.01, maxPrice: 3500, tierLabel: "2.500 € - 3.500 €", description: "GE 1A GAE 2500-3500 CAN", sku: "7509757", warrantyPrice: 137.99 },
+            { id: 57, department: "GAE", category: "Grandes Electrodomésticos", years: 1, minPrice: 3500.01, maxPrice: 5000, tierLabel: "3.500 € - 5.000 €", description: "GE 1A GAE 3500-5000 CAN", sku: "7509758", warrantyPrice: 179.99 },
+            { id: 58, department: "GAE", category: "Grandes Electrodomésticos", years: 1, minPrice: 5000.01, maxPrice: 10000, tierLabel: "5.000 € - 10.000 €", description: "GE 1A GAE 5000-10000 CAN", sku: "7509759", warrantyPrice: 219.99 },
+            { id: 59, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 0, maxPrice: 99.99, tierLabel: "Hasta 99,99 €", description: "GE 3A GAE HASTA 99,99 CAN", sku: "7509760", warrantyPrice: 19.99 },
+            { id: 60, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 3A GAE 100-199,99 CAN", sku: "7509761", warrantyPrice: 29.99 },
+            { id: 61, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 200, maxPrice: 299.99, tierLabel: "200 € - 299,99 €", description: "GE 3A GAE 200-299.99 CAN", sku: "7509762", warrantyPrice: 44.99 },
+            { id: 62, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 300, maxPrice: 399.99, tierLabel: "300 € - 399,99 €", description: "GE 3A GAE 300-399.99 CAN", sku: "7509763", warrantyPrice: 54.99 },
+            { id: 63, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 400, maxPrice: 449.99, tierLabel: "400 € - 449,99 €", description: "GE 3A GAE 400-449,99 CAN", sku: "7509764", warrantyPrice: 64.99 },
+            { id: 64, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 450, maxPrice: 499.99, tierLabel: "450 € - 499,99 €", description: "GE 3A GAE 450-499,99 CAN", sku: "7509765", warrantyPrice: 69.99 },
+            { id: 65, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 500, maxPrice: 549.99, tierLabel: "500 € - 549,99 €", description: "GE 3A GAE 500-549,99 CAN", sku: "7509766", warrantyPrice: 74.99 },
+            { id: 66, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 550, maxPrice: 599.99, tierLabel: "550 € - 599,99 €", description: "GE 3A GAE 550-599,99 CAN", sku: "7509767", warrantyPrice: 79.99 },
+            { id: 67, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 600, maxPrice: 699.99, tierLabel: "600 € - 699,99 €", description: "GE 3A GAE 600-699,99 CAN", sku: "7509768", warrantyPrice: 84.99 },
+            { id: 68, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 700, maxPrice: 799.99, tierLabel: "700 € - 799,99 €", description: "GE 3A GAE 700-799,99 CAN", sku: "7509769", warrantyPrice: 89.99 },
+            { id: 69, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 800, maxPrice: 899.99, tierLabel: "800 € - 899,99 €", description: "GE 3A GAE 800-899,99 CAN", sku: "7509770", warrantyPrice: 94.99 },
+            { id: 70, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 900, maxPrice: 999.99, tierLabel: "900 € - 999,99 €", description: "GE 3A GAE 900-999,99 CAN", sku: "7509771", warrantyPrice: 99.99 },
+            { id: 71, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 1000, maxPrice: 1099.99, tierLabel: "1.000 € - 1.099,99 €", description: "GE 3A GAE 1000-1099,99 CAN", sku: "7509772", warrantyPrice: 104.99 },
+            { id: 72, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 1100, maxPrice: 1199.99, tierLabel: "1.100 € - 1.199,99 €", description: "GE 3A GAE 1100-1199,99 CAN", sku: "7509773", warrantyPrice: 109.99 },
+            { id: 73, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 1200, maxPrice: 1299.99, tierLabel: "1.200 € - 1.299,99 €", description: "GE 3A GAE 1200-1299,99 CAN", sku: "7509774", warrantyPrice: 114.99 },
+            { id: 74, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 1300, maxPrice: 1399.99, tierLabel: "1.300 € - 1.399,99 €", description: "GE 3A GAE 1300-1399,99 CAN", sku: "7509775", warrantyPrice: 119.99 },
+            { id: 75, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 1400, maxPrice: 1499.99, tierLabel: "1.400 € - 1.499,99 €", description: "GE 3A GAE 1400-1499,99 CAN", sku: "7509776", warrantyPrice: 124.99 },
+            { id: 76, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 1500, maxPrice: 1599.99, tierLabel: "1.500 € - 1.599,99 €", description: "GE 3A GAE 1500-1599,99 CAN", sku: "7509777", warrantyPrice: 134.99 },
+            { id: 77, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 1600, maxPrice: 1699.99, tierLabel: "1.600 € - 1.699,99 €", description: "GE 3A GAE 1600-1699,99 CAN", sku: "7509778", warrantyPrice: 139.99 },
+            { id: 78, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 1700, maxPrice: 1799.99, tierLabel: "1.700 € - 1.799,99 €", description: "GE 3A GAE 1700-1799,99 CAN", sku: "7509779", warrantyPrice: 144.99 },
+            { id: 79, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 1800, maxPrice: 1899.99, tierLabel: "1.800 € - 1.899,99 €", description: "GE 3A GAE 1800-1899,99 CAN", sku: "7509780", warrantyPrice: 149.99 },
+            { id: 80, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 1900, maxPrice: 1999.99, tierLabel: "1.900 € - 1.999,99 €", description: "GE 3A GAE 1900-1999,99 CAN", sku: "7509781", warrantyPrice: 154.99 },
+            { id: 81, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 2000, maxPrice: 2499.99, tierLabel: "2.000 € - 2.499,99 €", description: "GE 3A GAE 2000-2499,99 CAN", sku: "7509782", warrantyPrice: 159.99 },
+            { id: 82, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 2500, maxPrice: 3499.99, tierLabel: "2.500 € - 3.499,99 €", description: "GE 3A GAE 2500-3499.99 CAN", sku: "7509783", warrantyPrice: 210.99 },
+            { id: 83, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 3500, maxPrice: 4999.99, tierLabel: "3.500 € - 4.999,99 €", description: "GE 3A GAE 3500-4999.99 CAN", sku: "7509784", warrantyPrice: 269.99 },
+            { id: 84, department: "GAE", category: "Grandes Electrodomésticos", years: 3, minPrice: 5000, maxPrice: 10000, tierLabel: "5.000 € - 10.000 €", description: "GE 3A GAE 5000-10000 CAN", sku: "7509785", warrantyPrice: 299.99 },
+
+            // INFORMÁTICA FIJA / DESKTOP / AIO (TECNOLOGIA & INFORMÁTICA)
+            { id: 85, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 1, minPrice: 0, maxPrice: 49.99, tierLabel: "Hasta 49,99 €", description: "GE 1A INF FIJA HASTA 49,99 CAN", sku: "7510550", warrantyPrice: 13.99 },
+            { id: 86, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 1, minPrice: 50, maxPrice: 99.99, tierLabel: "50 € - 99,99 €", description: "GE 1A INF FIJA 50-99,99 CAN", sku: "7510551", warrantyPrice: 15.99 },
+            { id: 87, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 1, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 1A INF FIJA 100-199,99 CAN", sku: "7510552", warrantyPrice: 26.99 },
+            { id: 88, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 1, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 1A INF FIJA 200-399,99 CAN", sku: "7510553", warrantyPrice: 31.99 },
+            { id: 89, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 1, minPrice: 400, maxPrice: 599.99, tierLabel: "400 € - 599,99 €", description: "GE 1A INF FIJA 400-599,99 CAN", sku: "7510554", warrantyPrice: 42.99 },
+            { id: 90, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 1, minPrice: 600, maxPrice: 999.99, tierLabel: "600 € - 999,99 €", description: "GE 1A INF FIJA 600-999,99 CAN", sku: "7510555", warrantyPrice: 52.99 },
+            { id: 91, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 1, minPrice: 1000, maxPrice: 1499.99, tierLabel: "1.000 € - 1.499,99 €", description: "GE 1A INF FIJA 1000-1499,99 CAN", sku: "7510556", warrantyPrice: 74.99 },
+            { id: 92, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 1, minPrice: 1500, maxPrice: 2999.99, tierLabel: "1.500 € - 2.999,99 €", description: "GE 1A INF FIJA 1500-2999,99 CAN", sku: "7510557", warrantyPrice: 84.99 },
+            { id: 93, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 1, minPrice: 3000, maxPrice: 5999.99, tierLabel: "3.000 € - 5.999,99 €", description: "GE 1A INF FIJA 3000-5999,99 CAN", sku: "7510558", warrantyPrice: 129.99 },
+            { id: 94, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 1, minPrice: 6000, maxPrice: 9999.99, tierLabel: "6.000 € - 9.999,99 €", description: "GE 1A INF FIJA 6000-9999,99 CAN", sku: "7510559", warrantyPrice: 149.99 },
+            { id: 95, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 1, minPrice: 10000, maxPrice: 15000, tierLabel: "10.000 € - 15.000 €", description: "GE 1A INF FIJA 10000-15000 CAN", sku: "7510560", warrantyPrice: 199.99 },
+            { id: 96, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 3, minPrice: 0, maxPrice: 49.99, tierLabel: "Hasta 49,99 €", description: "GE 3A INF FIJA HASTA 49,99 CAN", sku: "7510561", warrantyPrice: 25.99 },
+            { id: 97, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 3, minPrice: 50, maxPrice: 99.99, tierLabel: "50 € - 99,99 €", description: "GE 3A INF FIJA 50-99,99 CAN", sku: "7510562", warrantyPrice: 31.99 },
+            { id: 98, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 3, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 3A INF FIJA 100-199,99 CAN", sku: "7510563", warrantyPrice: 41.99 },
+            { id: 99, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 3, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 3A INF FIJA 200-399,99 CAN", sku: "7510564", warrantyPrice: 63.99 },
+            { id: 100, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 3, minPrice: 400, maxPrice: 599.99, tierLabel: "400 € - 599,99 €", description: "GE 3A INF FIJA 400-599,99 CAN", sku: "7510565", warrantyPrice: 84.99 },
+            { id: 101, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 3, minPrice: 600, maxPrice: 999.99, tierLabel: "600 € - 999,99 €", description: "GE 3A INF FIJA 600-999,99 CAN", sku: "7510566", warrantyPrice: 104.99 },
+            { id: 102, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 3, minPrice: 1000, maxPrice: 1499.99, tierLabel: "1.000 € - 1.499,99 €", description: "GE 3A INF FIJA 1000-1499,99 CAN", sku: "7510567", warrantyPrice: 136.99 },
+            { id: 103, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 3, minPrice: 1500, maxPrice: 2999.99, tierLabel: "1.500 € - 2.999,99 €", description: "GE 3A INF FIJA 1500-2999,99 CAN", sku: "7510568", warrantyPrice: 169.99 },
+            { id: 104, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 3, minPrice: 3000, maxPrice: 5999.99, tierLabel: "3.000 € - 5.999,99 €", description: "GE 3A INF FIJA 3000-5999,99 CAN", sku: "7510569", warrantyPrice: 229.99 },
+            { id: 105, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 3, minPrice: 6000, maxPrice: 9999.99, tierLabel: "6.000 € - 9.999,99 €", description: "GE 3A INF FIJA 6000-9999,99 CAN", sku: "7510570", warrantyPrice: 259.99 },
+            { id: 106, department: "INFORMÁTICA / TECNOLOGÍA", category: "Informática Fija (Desktop / AIO)", years: 3, minPrice: 10000, maxPrice: 15000, tierLabel: "10.000 € - 15.000 €", description: "GE 3A INF FIJA 10000-15000 CAN", sku: "7510571", warrantyPrice: 299.99 },
+
+            // MICROONDAS (GAE)
+            { id: 107, department: "GAE", category: "Microondas", years: 1, minPrice: 0, maxPrice: 29.99, tierLabel: "Hasta 29,99 €", description: "GE 1A MICRO HASTA 29.99 CAN", sku: "7509862", warrantyPrice: 3.99 },
+            { id: 108, department: "GAE", category: "Microondas", years: 1, minPrice: 30, maxPrice: 49.99, tierLabel: "30 € - 49,99 €", description: "GE 1A MICRO 30-49.99 CAN", sku: "7509863", warrantyPrice: 5.99 },
+            { id: 109, department: "GAE", category: "Microondas", years: 1, minPrice: 50, maxPrice: 99.99, tierLabel: "50 € - 99,99 €", description: "GE 1A MICRO 50-99.99 CAN", sku: "7509864", warrantyPrice: 8.99 },
+            { id: 110, department: "GAE", category: "Microondas", years: 1, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 1A MICRO 100-199.99 CAN", sku: "7509865", warrantyPrice: 15.99 },
+            { id: 111, department: "GAE", category: "Microondas", years: 1, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 1A MICRO 200-399.99 CAN", sku: "7509866", warrantyPrice: 31.99 },
+            { id: 112, department: "GAE", category: "Microondas", years: 1, minPrice: 400, maxPrice: 999.99, tierLabel: "400 € - 999,99 €", description: "GE 1A MICRO 400-999.99 CAN", sku: "7509867", warrantyPrice: 42.99 },
+            { id: 113, department: "GAE", category: "Microondas", years: 1, minPrice: 1000, maxPrice: 1500, tierLabel: "1.000 € - 1.500 €", description: "GE 1A MICRO 1000-1500 CAN", sku: "7509868", warrantyPrice: 69.99 },
+            { id: 114, department: "GAE", category: "Microondas", years: 3, minPrice: 0, maxPrice: 29.99, tierLabel: "Hasta 29,99 €", description: "GE 3A MICRO HASTA 29.99 CAN", sku: "7509869", warrantyPrice: 6.99 },
+            { id: 115, department: "GAE", category: "Microondas", years: 3, minPrice: 30, maxPrice: 49.99, tierLabel: "30 € - 49,99 €", description: "GE 3A MICRO 30-49.99 CAN", sku: "7509870", warrantyPrice: 10.99 },
+            { id: 116, department: "GAE", category: "Microondas", years: 3, minPrice: 50, maxPrice: 99.99, tierLabel: "50 € - 99,99 €", description: "GE 3A MICRO 50-99.99 CAN", sku: "7509871", warrantyPrice: 14.99 },
+            { id: 117, department: "GAE", category: "Microondas", years: 3, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 3A MICRO 100-199.99 CAN", sku: "7509872", warrantyPrice: 31.99 },
+            { id: 118, department: "GAE", category: "Microondas", years: 3, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 3A MICRO 200-399.99 CAN", sku: "7509873", warrantyPrice: 63.99 },
+            { id: 119, department: "GAE", category: "Microondas", years: 3, minPrice: 400, maxPrice: 999.99, tierLabel: "400 € - 999,99 €", description: "GE 3A MICRO 400-999.99 CAN", sku: "7509874", warrantyPrice: 84.99 },
+            { id: 120, department: "GAE", category: "Microondas", years: 3, minPrice: 1000, maxPrice: 1500, tierLabel: "1.000 € - 1.500 €", description: "GE 3A MICRO 1000-1500 CAN", sku: "7509875", warrantyPrice: 149.99 },
+
+            // MP3 / MP4 / GPS (TECNOLOGIA)
+            { id: 121, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 1, minPrice: 0, maxPrice: 49.99, tierLabel: "Hasta 49,99 €", description: "GE 1A MP3/MP4/GPS HASTA 49.99 CAN", sku: "7510228", warrantyPrice: 5.99 },
+            { id: 122, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 1, minPrice: 50, maxPrice: 99.99, tierLabel: "50 € - 99,99 €", description: "GE 1A MP3/MP4/GPS 50-99.99 CAN", sku: "7510229", warrantyPrice: 10.99 },
+            { id: 123, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 1, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 1A MP3/MP4/GPS 100-199.99 CAN", sku: "7510230", warrantyPrice: 15.99 },
+            { id: 124, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 1, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 1A MP3/MP4/GPS 200-399.99 CAN", sku: "7510231", warrantyPrice: 21.99 },
+            { id: 125, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 1, minPrice: 400, maxPrice: 599.99, tierLabel: "400 € - 599,99 €", description: "GE 1A MP3/MP4/GPS 400-599.99 CAN", sku: "7510232", warrantyPrice: 31.99 },
+            { id: 126, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 1, minPrice: 600, maxPrice: 999.99, tierLabel: "600 € - 999,99 €", description: "GE 1A MP3/MP4/GPS 600-999,99 CAN", sku: "7510233", warrantyPrice: 36.99 },
+            { id: 127, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 1, minPrice: 1000, maxPrice: 1999.99, tierLabel: "1.000 € - 1.999,99 €", description: "GE 1A MP3/MP4/GPS 1000-1999,99 CAN", sku: "7510234", warrantyPrice: 54.99 },
+            { id: 128, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 1, minPrice: 2000, maxPrice: 3000, tierLabel: "2.000 € - 3.000 €", description: "GE 1A MP3/MP4/GPS 2000-3000 CAN", sku: "7510235", warrantyPrice: 79.99 },
+            { id: 129, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 3, minPrice: 0, maxPrice: 49.99, tierLabel: "Hasta 49,99 €", description: "GE 3A MP3/MP4/GPS HASTA 49.99 CAN", sku: "7510236", warrantyPrice: 13.99 },
+            { id: 130, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 3, minPrice: 50, maxPrice: 99.99, tierLabel: "50 € - 99,99 €", description: "GE 3A MP3/MP4/GPS 50-99.99 CAN", sku: "7510237", warrantyPrice: 26.99 },
+            { id: 131, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 3, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 3A MP3/MP4/GPS 100-199.99 CAN", sku: "7510238", warrantyPrice: 36.99 },
+            { id: 132, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 3, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 3A MP3/MP4/GPS 200-399.99 CAN", sku: "7510239", warrantyPrice: 41.99 },
+            { id: 133, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 3, minPrice: 400, maxPrice: 599.99, tierLabel: "400 € - 599,99 €", description: "GE 3A MP3/MP4/GPS 400-599.99 CAN", sku: "7510240", warrantyPrice: 68.99 },
+            { id: 134, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 3, minPrice: 600, maxPrice: 999.99, tierLabel: "600 € - 999,99 €", description: "GE 3A MP3/MP4/GPS 600-999,99 CAN", sku: "7510241", warrantyPrice: 94.99 },
+            { id: 135, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 3, minPrice: 1000, maxPrice: 1999.99, tierLabel: "1.000 € - 1.999,99 €", description: "GE 3A MP3/MP4/GPS 1000-1999,99 CAN", sku: "7510242", warrantyPrice: 109.99 },
+            { id: 136, department: "TECNOLOGIA", category: "MP3 / MP4 / GPS", years: 3, minPrice: 2000, maxPrice: 3000, tierLabel: "2.000 € - 3.000 €", description: "GE 3A MP3/MP4/GPS 2000-3000 CAN", sku: "7510243", warrantyPrice: 139.99 },
+
+            // PEQUEÑOS ELECTRODOMÉSTICOS (PAE)
+            { id: 137, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 0, maxPrice: 19.99, tierLabel: "Hasta 19,99 €", description: "GE 1A PAE HASTA 19,99 CAN", sku: "7510752", warrantyPrice: 1.99 },
+            { id: 138, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 20, maxPrice: 29.99, tierLabel: "20 € - 29,99 €", description: "GE 1A PAE 20-29,99 CAN", sku: "7510753", warrantyPrice: 2.99 },
+            { id: 139, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 30, maxPrice: 39.99, tierLabel: "30 € - 39,99 €", description: "GE 1A PAE 30-39,99 CAN", sku: "7510754", warrantyPrice: 3.99 },
+            { id: 140, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 40, maxPrice: 49.99, tierLabel: "40 € - 49,99 €", description: "GE 1A PAE 40-49,99 CAN", sku: "7510755", warrantyPrice: 4.99 },
+            { id: 141, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 50, maxPrice: 59.99, tierLabel: "50 € - 59,99 €", description: "GE 1A PAE 50-59,99 CAN", sku: "7510756", warrantyPrice: 5.99 },
+            { id: 142, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 60, maxPrice: 69.99, tierLabel: "60 € - 69,99 €", description: "GE 1A PAE 60-69,99 CAN", sku: "7510757", warrantyPrice: 6.99 },
+            { id: 143, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 70, maxPrice: 79.99, tierLabel: "70 € - 79,99 €", description: "GE 1A PAE 70-79,99 CAN", sku: "7510758", warrantyPrice: 7.99 },
+            { id: 144, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 80, maxPrice: 89.99, tierLabel: "80 € - 89,99 €", description: "GE 1A PAE 80-89,99 CAN", sku: "7510759", warrantyPrice: 8.99 },
+            { id: 145, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 90, maxPrice: 99.99, tierLabel: "90 € - 99,99 €", description: "GE 1A PAE 90-99,99 CAN", sku: "7510760", warrantyPrice: 9.99 },
+            { id: 146, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 1A PAE 100-199,99 CAN", sku: "7510761", warrantyPrice: 15.99 },
+            { id: 147, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 1A PAE 200-399,99 CAN", sku: "7510762", warrantyPrice: 31.99 },
+            { id: 148, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 400, maxPrice: 599.99, tierLabel: "400 € - 599,99 €", description: "GE 1A PAE 400-599,99 CAN", sku: "7510763", warrantyPrice: 42.99 },
+            { id: 149, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 1000, maxPrice: 1499.99, tierLabel: "1.000 € - 1.499,99 €", description: "GE 1A PAE 1000-1499.99 CAN", sku: "7510764", warrantyPrice: 59.99 },
+            { id: 150, department: "PAE", category: "Pequeños Electrodomésticos", years: 1, minPrice: 1500, maxPrice: 3000, tierLabel: "1.500 € - 3.000 €", description: "GE 1A PAE 1500-3000 CAN", sku: "7510765", warrantyPrice: 89.99 },
+            { id: 151, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 0, maxPrice: 19.99, tierLabel: "Hasta 19,99 €", description: "GE 3A PAE HASTA 19,99 CAN", sku: "7510766", warrantyPrice: 3.99 },
+            { id: 152, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 20, maxPrice: 29.99, tierLabel: "20 € - 29,99 €", description: "GE 3A PAE 20-29,99 CAN", sku: "7510767", warrantyPrice: 5.99 },
+            { id: 153, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 30, maxPrice: 39.99, tierLabel: "30 € - 39,99 €", description: "GE 3A PAE 30-39,99 CAN", sku: "7510768", warrantyPrice: 7.99 },
+            { id: 154, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 40, maxPrice: 49.99, tierLabel: "40 € - 49,99 €", description: "GE 3A PAE 40-49,99 CAN", sku: "7510769", warrantyPrice: 9.99 },
+            { id: 155, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 50, maxPrice: 59.99, tierLabel: "50 € - 59,99 €", description: "GE 3A PAE 50-59,99 CAN", sku: "7510770", warrantyPrice: 11.99 },
+            { id: 156, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 60, maxPrice: 69.99, tierLabel: "60 € - 69,99 €", description: "GE 3A PAE 60-69,99 CAN", sku: "7510771", warrantyPrice: 13.99 },
+            { id: 157, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 70, maxPrice: 79.99, tierLabel: "70 € - 79,99 €", description: "GE 3A PAE 70-79,99 CAN", sku: "7510772", warrantyPrice: 15.99 },
+            { id: 158, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 80, maxPrice: 89.99, tierLabel: "80 € - 89,99 €", description: "GE 3A PAE 80-89,99 CAN", sku: "7510773", warrantyPrice: 17.99 },
+            { id: 159, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 90, maxPrice: 99.99, tierLabel: "90 € - 99,99 €", description: "GE 3A PAE 90-99,99 CAN", sku: "7510774", warrantyPrice: 19.99 },
+            { id: 160, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 3A PAE 100-199,99 CAN", sku: "7510775", warrantyPrice: 31.99 },
+            { id: 161, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 3A PAE 200-399,99 CAN", sku: "7510776", warrantyPrice: 63.99 },
+            { id: 162, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 400, maxPrice: 599.99, tierLabel: "400 € - 599,99 €", description: "GE 3A PAE 400-599,99 CAN", sku: "7510777", warrantyPrice: 84.99 },
+            { id: 163, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 1000, maxPrice: 1499.99, tierLabel: "1.000 € - 1.499,99 €", description: "GE 3A PAE 1000-1499.99 CAN", sku: "7510778", warrantyPrice: 99.99 },
+            { id: 164, department: "PAE", category: "Pequeños Electrodomésticos", years: 3, minPrice: 1500, maxPrice: 3000, tierLabel: "1.500 € - 3.000 €", description: "GE 3A PAE 1500-3000 CAN", sku: "7510779", warrantyPrice: 169.99 },
+
+            // PORTÁTILES (INFORMÁTICA)
+            { id: 165, department: "INFORMÁTICA", category: "Portátiles", years: 1, minPrice: 0, maxPrice: 199.99, tierLabel: "Hasta 199,99 €", description: "GE 1A PORTATIL HASTA 199,99 CAN", sku: "7510397", warrantyPrice: 13.99 },
+            { id: 166, department: "INFORMÁTICA", category: "Portátiles", years: 1, minPrice: 200, maxPrice: 399.99, tierLabel: "200 € - 399,99 €", description: "GE 1A PORTATIL 200-399,99 CAN", sku: "7510398", warrantyPrice: 21.99 },
+            { id: 167, department: "INFORMÁTICA", category: "Portátiles", years: 1, minPrice: 400, maxPrice: 599.99, tierLabel: "400 € - 599,99 €", description: "GE 1A PORTATIL 400-599,99 CAN", sku: "7510399", warrantyPrice: 31.99 },
+            { id: 168, department: "INFORMÁTICA", category: "Portátiles", years: 1, minPrice: 600, maxPrice: 999.99, tierLabel: "600 € - 999,99 €", description: "GE 1A PORTATIL 600-999,99 CAN", sku: "7510400", warrantyPrice: 42.99 },
+            { id: 169, department: "INFORMÁTICA", category: "Portátiles", years: 1, minPrice: 1000, maxPrice: 1499.99, tierLabel: "1.000 € - 1.499,99 €", description: "GE 1A PORTATIL 1000-1499,99 CAN", sku: "7510401", warrantyPrice: 63.99 },
+            { id: 170, department: "INFORMÁTICA", category: "Portátiles", years: 1, minPrice: 1500, maxPrice: 2999.99, tierLabel: "1.500 € - 2.999,99 €", description: "GE 1A PORTATIL 1500-2999,99 CAN", sku: "7510402", warrantyPrice: 84.99 },
+            { id: 171, department: "INFORMÁTICA", category: "Portátiles", years: 1, minPrice: 3000, maxPrice: 5999.99, tierLabel: "3.000 € - 5.999,99 €", description: "GE 1A PORTATIL 3000-5999,99 CAN", sku: "7510403", warrantyPrice: 129.99 },
+            { id: 172, department: "INFORMÁTICA", category: "Portátiles", years: 1, minPrice: 6000, maxPrice: 9999.99, tierLabel: "6.000 € - 9.999,99 €", description: "GE 1A PORTATIL 6000-9999,99 CAN", sku: "7510404", warrantyPrice: 149.99 },
+            { id: 173, department: "INFORMÁTICA", category: "Portátiles", years: 1, minPrice: 10000, maxPrice: 15000, tierLabel: "10.000 € - 15.000 €", description: "GE 1A PORTATIL 10000-15000 CAN", sku: "7510405", warrantyPrice: 199.99 },
+            { id: 174, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 0, maxPrice: 199.99, tierLabel: "Hasta 199,99 €", description: "GE 3A PORTATIL HASTA 199.99 CAN", sku: "7510406", warrantyPrice: 39.99 },
+            { id: 175, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 200, maxPrice: 249.99, tierLabel: "200 € - 249,99 €", description: "GE 3A PORTATIL 200-249,99 CAN", sku: "7510407", warrantyPrice: 49.99 },
+            { id: 176, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 250, maxPrice: 299.99, tierLabel: "250 € - 299,99 €", description: "GE 3A PORTATIL 250-299,99 CAN", sku: "7510408", warrantyPrice: 54.99 },
+            { id: 177, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 300, maxPrice: 349.99, tierLabel: "300 € - 349,99 €", description: "GE 3A PORTATIL 300-349,99 CAN", sku: "7510409", warrantyPrice: 59.99 },
+            { id: 178, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 350, maxPrice: 399.99, tierLabel: "350 € - 399,99 €", description: "GE 3A PORTATIL 350-399,99 CAN", sku: "7510410", warrantyPrice: 64.99 },
+            { id: 179, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 400, maxPrice: 449.99, tierLabel: "400 € - 449,99 €", description: "GE 3A PORTATIL 400-449,99 CAN", sku: "7510411", warrantyPrice: 69.99 },
+            { id: 180, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 450, maxPrice: 499.99, tierLabel: "450 € - 499,99 €", description: "GE 3A PORTATIL 450-499,99 CAN", sku: "7510412", warrantyPrice: 74.99 },
+            { id: 181, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 500, maxPrice: 549.99, tierLabel: "500 € - 549,99 €", description: "GE 3A PORTATIL 500-549,99 CAN", sku: "7510413", warrantyPrice: 79.99 },
+            { id: 182, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 550, maxPrice: 599.99, tierLabel: "550 € - 599,99 €", description: "GE 3A PORTATIL 550-599,99 CAN", sku: "7510414", warrantyPrice: 84.99 },
+            { id: 183, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 600, maxPrice: 649.99, tierLabel: "600 € - 649,99 €", description: "GE 3A PORTATIL 600-649,99 CAN", sku: "7510415", warrantyPrice: 89.99 },
+            { id: 184, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 650, maxPrice: 699.99, tierLabel: "650 € - 699,99 €", description: "GE 3A PORTATIL 650-699,99 CAN", sku: "7510416", warrantyPrice: 99.99 },
+            { id: 185, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 700, maxPrice: 799.99, tierLabel: "700 € - 799,99 €", description: "GE 3A PORTATIL 700-799,99 CAN", sku: "7510417", warrantyPrice: 104.99 },
+            { id: 186, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 800, maxPrice: 849.99, tierLabel: "800 € - 849,99 €", description: "GE 3A PORTATIL 800-849,99 CAN", sku: "7510418", warrantyPrice: 109.99 },
+            { id: 187, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 850, maxPrice: 899.99, tierLabel: "850 € - 899,99 €", description: "GE 3A PORTATIL 850-899,99 CAN", sku: "7510419", warrantyPrice: 114.99 },
+            { id: 188, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 900, maxPrice: 949.99, tierLabel: "900 € - 949,99 €", description: "GE 3A PORTATIL 900-949,99 CAN", sku: "7510420", warrantyPrice: 119.99 },
+            { id: 189, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 950, maxPrice: 999.99, tierLabel: "950 € - 999,99 €", description: "GE 3A PORTATIL 950-999,99 CAN", sku: "7510421", warrantyPrice: 124.99 },
+            { id: 190, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 1000, maxPrice: 1099.99, tierLabel: "1.000 € - 1.099,99 €", description: "GE 3A PORTATIL 1000-1099,99 CAN", sku: "7510422", warrantyPrice: 134.99 },
+            { id: 191, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 1100, maxPrice: 1199.99, tierLabel: "1.100 € - 1.199,99 €", description: "GE 3A PORTATIL 1100-1199,99 CAN", sku: "7510423", warrantyPrice: 139.99 },
+            { id: 192, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 1200, maxPrice: 1299.99, tierLabel: "1.200 € - 1.299,99 €", description: "GE 3A PORTATIL 1200-1299,99 CAN", sku: "7510424", warrantyPrice: 144.99 },
+            { id: 193, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 1300, maxPrice: 1399.99, tierLabel: "1.300 € - 1.399,99 €", description: "GE 3A PORTATIL 1300-1399,99 CAN", sku: "7510425", warrantyPrice: 149.99 },
+            { id: 194, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 1400, maxPrice: 1499.99, tierLabel: "1.400 € - 1.499,99 €", description: "GE 3A PORTATIL 1400-1499,99 CAN", sku: "7510426", warrantyPrice: 154.99 },
+            { id: 195, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 1500, maxPrice: 1999.99, tierLabel: "1.500 € - 1.999,99 €", description: "GE 3A PORTATIL 1500-1999,99 CAN", sku: "7510427", warrantyPrice: 189.99 },
+            { id: 196, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 2000, maxPrice: 2499.99, tierLabel: "2.000 € - 2.499,99 €", description: "GE 3A PORTATIL 2000-2499,99 CAN", sku: "7510428", warrantyPrice: 194.99 },
+            { id: 197, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 2500, maxPrice: 4999.99, tierLabel: "2.500 € - 4.999,99 €", description: "GE 3A PORTATIL 2500-4999,99 CAN", sku: "7510429", warrantyPrice: 249.99 },
+            { id: 198, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 5000, maxPrice: 9999.99, tierLabel: "5.000 € - 9.999,99 €", description: "GE 3A PORTATIL 5000-9999,99 CAN", sku: "7510430", warrantyPrice: 259.99 },
+            { id: 199, department: "INFORMÁTICA", category: "Portátiles", years: 3, minPrice: 10000, maxPrice: 15000, tierLabel: "10.000 € - 15.000 €", description: "GE 3A PORTATIL 10000-15000 CAN", sku: "7510431", warrantyPrice: 299.99 },
+
+            // SMARTPHONES (TELEFONÍA)
+            { id: 200, department: "TELEFONÍA", category: "Smartphones", years: 1, minPrice: 0, maxPrice: 99.99, tierLabel: "Hasta 99,99 €", description: "GE 1A SMART HASTA 99,99 CAN", sku: "7510596", warrantyPrice: 19.99 },
+            { id: 201, department: "TELEFONÍA", category: "Smartphones", years: 1, minPrice: 100, maxPrice: 149.99, tierLabel: "100 € - 149,99 €", description: "GE 1A SMART 100-149,99 CAN", sku: "7510597", warrantyPrice: 29.99 },
+            { id: 202, department: "TELEFONÍA", category: "Smartphones", years: 1, minPrice: 150, maxPrice: 249.99, tierLabel: "150 € - 249,99 €", description: "GE 1A SMART 150-249,99 CAN", sku: "7510598", warrantyPrice: 34.99 },
+            { id: 203, department: "TELEFONÍA", category: "Smartphones", years: 1, minPrice: 250, maxPrice: 399.99, tierLabel: "250 € - 399,99 €", description: "GE 1A SMART 250-399,99 CAN", sku: "7510599", warrantyPrice: 44.99 },
+            { id: 204, department: "TELEFONÍA", category: "Smartphones", years: 1, minPrice: 400, maxPrice: 599.99, tierLabel: "400 € - 599,99 €", description: "GE 1A SMART 400-599,99 CAN", sku: "7510600", warrantyPrice: 59.99 },
+            { id: 205, department: "TELEFONÍA", category: "Smartphones", years: 1, minPrice: 600, maxPrice: 849.99, tierLabel: "600 € - 849,99 €", description: "GE 1A SMART 600-849,99 CAN", sku: "7510601", warrantyPrice: 74.99 },
+            { id: 206, department: "TELEFONÍA", category: "Smartphones", years: 1, minPrice: 850, maxPrice: 1499.99, tierLabel: "850 € - 1.499,99 €", description: "GE 1A SMART 850-1499,99 CAN", sku: "7510602", warrantyPrice: 99.99 },
+            { id: 207, department: "TELEFONÍA", category: "Smartphones", years: 1, minPrice: 1500, maxPrice: 1800, tierLabel: "1.500 € - 1.800 €", description: "GE 1A SMART 1500-1800 CAN", sku: "7510603", warrantyPrice: 119.99 },
+
+            // TABLET / DISCO DURO EXTERNO (INFORMÁTICA)
+            { id: 208, department: "INFORMÁTICA", category: "Tablet / Disco Duro Externo", years: 1, minPrice: 0, maxPrice: 99.99, tierLabel: "Hasta 99,99 €", description: "GE 1A TABLET/DISCO EXT HASTA 99,99 CAN", sku: "7510468", warrantyPrice: 10.99 },
+            { id: 209, department: "INFORMÁTICA", category: "Tablet / Disco Duro Externo", years: 1, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 1A TABLET/DISCO EXT 100-199,99 CAN", sku: "7510469", warrantyPrice: 17.99 },
+            { id: 210, department: "INFORMÁTICA", category: "Tablet / Disco Duro Externo", years: 1, minPrice: 200, maxPrice: 299.99, tierLabel: "200 € - 299,99 €", description: "GE 1A TABLET/DISCO EXT 200-299,99 CAN", sku: "7510470", warrantyPrice: 21.99 },
+            { id: 211, department: "INFORMÁTICA", category: "Tablet / Disco Duro Externo", years: 1, minPrice: 300, maxPrice: 599.99, tierLabel: "300 € - 599,99 €", description: "GE 1A TABLET/DISCO EXT 300-599,99 CAN", sku: "7510471", warrantyPrice: 31.99 },
+            { id: 212, department: "INFORMÁTICA", category: "Tablet / Disco Duro Externo", years: 1, minPrice: 600, maxPrice: 799.99, tierLabel: "600 € - 799,99 €", description: "GE 1A TABLET/DISCO EXT 600-799,99 CAN", sku: "7510472", warrantyPrice: 52.99 },
+            { id: 213, department: "INFORMÁTICA", category: "Tablet / Disco Duro Externo", years: 1, minPrice: 800, maxPrice: 1500, tierLabel: "800 € - 1.500 €", description: "GE 1A TABLET/DISCO EXT 800-1500 CAN", sku: "7510473", warrantyPrice: 74.99 },
+            { id: 214, department: "INFORMÁTICA", category: "Tablet / Disco Duro Externo", years: 3, minPrice: 0, maxPrice: 99.99, tierLabel: "Hasta 99,99 €", description: "GE 3A TABLET/DISCO EXT HASTA 99,99 CAN", sku: "7510474", warrantyPrice: 24.99 },
+            { id: 215, department: "INFORMÁTICA", category: "Tablet / Disco Duro Externo", years: 3, minPrice: 100, maxPrice: 199.99, tierLabel: "100 € - 199,99 €", description: "GE 3A TABLET/DISCO EXT 100-199,99 CAN", sku: "7510475", warrantyPrice: 26.99 },
+            { id: 216, department: "INFORMÁTICA", category: "Tablet / Disco Duro Externo", years: 3, minPrice: 200, maxPrice: 299.99, tierLabel: "200 € - 299,99 €", description: "GE 3A TABLET/DISCO EXT 200-299,99 CAN", sku: "7510476", warrantyPrice: 44.99 },
+            { id: 217, department: "INFORMÁTICA", category: "Tablet / Disco Duro Externo", years: 3, minPrice: 300, maxPrice: 599.99, tierLabel: "300 € - 599,99 €", description: "GE 3A TABLET/DISCO EXT 300-599,99 CAN", sku: "7510477", warrantyPrice: 66.99 },
+            { id: 218, department: "INFORMÁTICA", category: "Tablet / Disco Duro Externo", years: 3, minPrice: 600, maxPrice: 799.99, tierLabel: "600 € - 799,99 €", description: "GE 3A TABLET/DISCO EXT 600-799,99 CAN", sku: "7510478", warrantyPrice: 94.99 },
+            { id: 219, department: "INFORMÁTICA", category: "Tablet / Disco Duro Externo", years: 3, minPrice: 800, maxPrice: 1500, tierLabel: "800 € - 1.500 €", description: "GE 3A TABLET/DISCO EXT 800-1500 CAN", sku: "7510479", warrantyPrice: 136.99 },
+
+            // TELEFONÍA FIJA (TELEFONÍA)
+            { id: 220, department: "TELEFONÍA", category: "Telefonía Fija", years: 1, minPrice: 0, maxPrice: 16.99, tierLabel: "Hasta 16,99 €", description: "GE 1A TELF FIJO HASTA 16,99 CAN", sku: "7510654", warrantyPrice: 2.99 },
+            { id: 221, department: "TELEFONÍA", category: "Telefonía Fija", years: 1, minPrice: 17, maxPrice: 24.99, tierLabel: "17 € - 24,99 €", description: "GE 1A TELF FIJO 17-24,99 CAN", sku: "7510655", warrantyPrice: 3.99 },
+            { id: 222, department: "TELEFONÍA", category: "Telefonía Fija", years: 1, minPrice: 25, maxPrice: 49.99, tierLabel: "25 € - 49,99 €", description: "GE 1A TELF FIJO 25-49,99 CAN", sku: "7510656", warrantyPrice: 5.99 },
+            { id: 223, department: "TELEFONÍA", category: "Telefonía Fija", years: 1, minPrice: 50, maxPrice: 99.99, tierLabel: "50 € - 99,99 €", description: "GE 1A TELF FIJO 50-99,99 CAN", sku: "7510657", warrantyPrice: 10.99 },
+            { id: 224, department: "TELEFONÍA", category: "Telefonía Fija", years: 1, minPrice: 100, maxPrice: 200, tierLabel: "100 € - 200 €", description: "GE 1A TELF FIJO 100-200 CAN", sku: "7510658", warrantyPrice: 21.99 },
+            { id: 225, department: "TELEFONÍA", category: "Telefonía Fija", years: 3, minPrice: 0, maxPrice: 16.99, tierLabel: "Hasta 16,99 €", description: "GE 3A TELF FIJO HASTA 16,99 CAN", sku: "7510659", warrantyPrice: 4.99 },
+            { id: 226, department: "TELEFONÍA", category: "Telefonía Fija", years: 3, minPrice: 17, maxPrice: 24.99, tierLabel: "17 € - 24,99 €", description: "GE 3A TELF FIJO 17-24,99 CAN", sku: "7510660", warrantyPrice: 6.99 },
+            { id: 227, department: "TELEFONÍA", category: "Telefonía Fija", years: 3, minPrice: 25, maxPrice: 49.99, tierLabel: "25 € - 49,99 €", description: "GE 3A TELF FIJO 25-49,99 CAN", sku: "7510661", warrantyPrice: 10.99 },
+            { id: 228, department: "TELEFONÍA", category: "Telefonía Fija", years: 3, minPrice: 50, maxPrice: 99.99, tierLabel: "50 € - 99,99 €", description: "GE 3A TELF FIJO 50-99,99 CAN", sku: "7510662", warrantyPrice: 17.99 },
+            { id: 229, department: "TELEFONÍA", category: "Telefonía Fija", years: 3, minPrice: 100, maxPrice: 200, tierLabel: "100 € - 200 €", description: "GE 3A TELF FIJO 100-200 CAN", sku: "7510663", warrantyPrice: 30.99 },
+
+            // TELEVISORES (TV)
+            { id: 230, department: "TV", category: "Televisores", years: 1, minPrice: 0, maxPrice: 199.99, tierLabel: "Hasta 199,99 €", description: "GE 1A TV HASTA 199,99 CAN", sku: "7510107", warrantyPrice: 16.99 },
+            { id: 231, department: "TV", category: "Televisores", years: 1, minPrice: 200, maxPrice: 249.99, tierLabel: "200 € - 249,99 €", description: "GE 1A TV 200-249,99 CAN", sku: "7510108", warrantyPrice: 24.99 },
+            { id: 232, department: "TV", category: "Televisores", years: 1, minPrice: 250, maxPrice: 299.99, tierLabel: "250 € - 299,99 €", description: "GE 1A TV 250-299,99 CAN", sku: "7510109", warrantyPrice: 27.99 },
+            { id: 233, department: "TV", category: "Televisores", years: 1, minPrice: 300, maxPrice: 399.99, tierLabel: "300 € - 399,99 €", description: "GE 1A TV 300-399,99 CAN", sku: "7510110", warrantyPrice: 29.99 },
+            { id: 234, department: "TV", category: "Televisores", years: 1, minPrice: 400, maxPrice: 499.99, tierLabel: "400 € - 499,99 €", description: "GE 1A TV 400-499,99 CAN", sku: "7510111", warrantyPrice: 32.99 },
+            { id: 235, department: "TV", category: "Televisores", years: 1, minPrice: 500, maxPrice: 599.99, tierLabel: "500 € - 599,99 €", description: "GE 1A TV 500-599,99 CAN", sku: "7510112", warrantyPrice: 35.99 },
+            { id: 236, department: "TV", category: "Televisores", years: 1, minPrice: 600, maxPrice: 799.99, tierLabel: "600 € - 799,99 €", description: "GE 1A TV 600-799,99 CAN", sku: "7510113", warrantyPrice: 42.99 },
+            { id: 237, department: "TV", category: "Televisores", years: 1, minPrice: 800, maxPrice: 999.99, tierLabel: "800 € - 999,99 €", description: "GE 1A TV 800-999,99 CAN", sku: "7510114", warrantyPrice: 59.99 },
+            { id: 238, department: "TV", category: "Televisores", years: 1, minPrice: 1000, maxPrice: 1499.99, tierLabel: "1.000 € - 1.499,99 €", description: "GE 1A TV 1000-1499,99 CAN", sku: "7510115", warrantyPrice: 84.99 },
+            { id: 239, department: "TV", category: "Televisores", years: 1, minPrice: 1500, maxPrice: 2999.99, tierLabel: "1.500 € - 2.999,99 €", description: "GE 1A TV 1500-2999,99 CAN", sku: "7510116", warrantyPrice: 104.99 },
+            { id: 240, department: "TV", category: "Televisores", years: 1, minPrice: 3000, maxPrice: 5999.99, tierLabel: "3.000 € - 5.999,99 €", description: "GE 1A TV 3000-5999,99 CAN", sku: "7510117", warrantyPrice: 119.99 },
+            { id: 241, department: "TV", category: "Televisores", years: 1, minPrice: 6000, maxPrice: 9999.99, tierLabel: "6.000 € - 9.999,99 €", description: "GE 1A TV 6000-9999,99 CAN", sku: "7510118", warrantyPrice: 135.99 },
+            { id: 242, department: "TV", category: "Televisores", years: 1, minPrice: 10000, maxPrice: 14999.99, tierLabel: "10.000 € - 14.999,99 €", description: "GE 1A TV 10000-14999,99 CAN", sku: "7510119", warrantyPrice: 274.99 },
+            { id: 243, department: "TV", category: "Televisores", years: 1, minPrice: 15000, maxPrice: 20000, tierLabel: "15.000 € - 20.000 €", description: "GE 1A TV 15000-20000 CAN", sku: "7510120", warrantyPrice: 339.99 },
+            { id: 244, department: "TV", category: "Televisores", years: 3, minPrice: 0, maxPrice: 199.99, tierLabel: "Hasta 199,99 €", description: "GE 3A TV HASTA 199,99 CAN", sku: "7510121", warrantyPrice: 29.99 },
+            { id: 245, department: "TV", category: "Televisores", years: 3, minPrice: 200, maxPrice: 249.99, tierLabel: "200 € - 249,99 €", description: "GE 3A TV 200-249,99 CAN", sku: "7510122", warrantyPrice: 39.99 },
+            { id: 246, department: "TV", category: "Televisores", years: 3, minPrice: 250, maxPrice: 299.99, tierLabel: "250 € - 299,99 €", description: "GE 3A TV 250-299,99 CAN", sku: "7510123", warrantyPrice: 44.99 },
+            { id: 247, department: "TV", category: "Televisores", years: 3, minPrice: 300, maxPrice: 399.99, tierLabel: "300 € - 399,99 €", description: "GE 3A TV 300-399.99 CAN", sku: "7510124", warrantyPrice: 49.99 },
+            { id: 248, department: "TV", category: "Televisores", years: 3, minPrice: 400, maxPrice: 449.99, tierLabel: "400 € - 449,99 €", description: "GE 3A TV 400-449,99 CAN", sku: "7510125", warrantyPrice: 54.99 },
+            { id: 249, department: "TV", category: "Televisores", years: 3, minPrice: 450, maxPrice: 499.99, tierLabel: "450 € - 499,99 €", description: "GE 3A TV 450-499,99 CAN", sku: "7510126", warrantyPrice: 59.99 },
+            { id: 250, department: "TV", category: "Televisores", years: 3, minPrice: 500, maxPrice: 549.99, tierLabel: "500 € - 549,99 €", description: "GE 3A TV 500-549,99 CAN", sku: "7510127", warrantyPrice: 64.99 },
+            { id: 251, department: "TV", category: "Televisores", years: 3, minPrice: 550, maxPrice: 599.99, tierLabel: "550 € - 599,99 €", description: "GE 3A TV 550-599,99 CAN", sku: "7510128", warrantyPrice: 69.99 },
+            { id: 252, department: "TV", category: "Televisores", years: 3, minPrice: 600, maxPrice: 649.99, tierLabel: "600 € - 649,99 €", description: "GE 3A TV 600-649,99 CAN", sku: "7510129", warrantyPrice: 74.99 },
+            { id: 253, department: "TV", category: "Televisores", years: 3, minPrice: 650, maxPrice: 699.99, tierLabel: "650 € - 699,99 €", description: "GE 3A TV 650-699,99 CAN", sku: "7510130", warrantyPrice: 79.99 },
+            { id: 254, department: "TV", category: "Televisores", years: 3, minPrice: 700, maxPrice: 799.99, tierLabel: "700 € - 799,99 €", description: "GE 3A TV 700-799,99 CAN", sku: "7510131", warrantyPrice: 84.99 },
+            { id: 255, department: "TV", category: "Televisores", years: 3, minPrice: 800, maxPrice: 899.99, tierLabel: "800 € - 899,99 €", description: "GE 3A TV 800-899,99 CAN", sku: "7510132", warrantyPrice: 94.99 },
+            { id: 256, department: "TV", category: "Televisores", years: 3, minPrice: 900, maxPrice: 999.99, tierLabel: "900 € - 999,99 €", description: "GE 3A TV 900-999,99 CAN", sku: "7510133", warrantyPrice: 99.99 },
+            { id: 257, department: "TV", category: "Televisores", years: 3, minPrice: 1000, maxPrice: 1099.99, tierLabel: "1.000 € - 1.099,99 €", description: "GE 3A TV 1000-1099,99 CAN", sku: "7510134", warrantyPrice: 109.99 },
+            { id: 258, department: "TV", category: "Televisores", years: 3, minPrice: 1100, maxPrice: 1199.99, tierLabel: "1.100 € - 1.199,99 €", description: "GE 3A TV 1100-1199,99 CAN", sku: "7510135", warrantyPrice: 114.99 },
+            { id: 259, department: "TV", category: "Televisores", years: 3, minPrice: 1200, maxPrice: 1299.99, tierLabel: "1.200 € - 1.299,99 €", description: "GE 3A TV 1200-1299,99 CAN", sku: "7510136", warrantyPrice: 124.99 },
+            { id: 260, department: "TV", category: "Televisores", years: 3, minPrice: 1300, maxPrice: 1399.99, tierLabel: "1.300 € - 1.399,99 €", description: "GE 3A TV 1300-1399,99 CAN", sku: "7510137", warrantyPrice: 129.99 },
+            { id: 261, department: "TV", category: "Televisores", years: 3, minPrice: 1400, maxPrice: 1499.99, tierLabel: "1.400 € - 1.499,99 €", description: "GE 3A TV 1400-1499,99 CAN", sku: "7510138", warrantyPrice: 134.99 },
+            { id: 262, department: "TV", category: "Televisores", years: 3, minPrice: 1500, maxPrice: 1599.99, tierLabel: "1.500 € - 1.599,99 €", description: "GE 3A TV 1500-1599,99 CAN", sku: "7510139", warrantyPrice: 139.99 },
+            { id: 263, department: "TV", category: "Televisores", years: 3, minPrice: 1600, maxPrice: 1699.99, tierLabel: "1.600 € - 1.699,99 €", description: "GE 3A TV 1600-1699,99 CAN", sku: "7510140", warrantyPrice: 144.99 },
+            { id: 264, department: "TV", category: "Televisores", years: 3, minPrice: 1700, maxPrice: 1799.99, tierLabel: "1.700 € - 1.799,99 €", description: "GE 3A TV 1700-1799,99 CAN", sku: "7510141", warrantyPrice: 149.99 },
+            { id: 265, department: "TV", category: "Televisores", years: 3, minPrice: 1800, maxPrice: 1999.99, tierLabel: "1.800 € - 1.999,99 €", description: "GE 3A TV 1800-1999,99 CAN", sku: "7510142", warrantyPrice: 159.99 },
+            { id: 266, department: "TV", category: "Televisores", years: 3, minPrice: 2000, maxPrice: 2499.99, tierLabel: "2.000 € - 2.499,99 €", description: "GE 3A TV 2000-2499,99 CAN", sku: "7510143", warrantyPrice: 169.99 },
+            { id: 267, department: "TV", category: "Televisores", years: 3, minPrice: 2500, maxPrice: 4999.99, tierLabel: "2.500 € - 4.999,99 €", description: "GE 3A TV 2500-4999.99 CAN", sku: "7510144", warrantyPrice: 199.99 },
+            { id: 268, department: "TV", category: "Televisores", years: 3, minPrice: 5000, maxPrice: 9999.99, tierLabel: "5.000 € - 9.999,99 €", description: "GE 3A TV 5000-9999.99 CAN", sku: "7510145", warrantyPrice: 379.99 },
+            { id: 269, department: "TV", category: "Televisores", years: 3, minPrice: 10000, maxPrice: 14999.99, tierLabel: "10.000 € - 14.999,99 €", description: "GE 3A TV 10000-14999.99 CAN", sku: "7510146", warrantyPrice: 479.99 },
+            { id: 270, department: "TV", category: "Televisores", years: 3, minPrice: 15000, maxPrice: 20000, tierLabel: "15.000 € - 20.000 €", description: "GE 3A TV 15000-20000 CAN", sku: "7510147", warrantyPrice: 599.99 }
+        ];
+    </script>
+
+    <script>
+        // =========================================================================
+        // STATE & CONFIGURATION
+        // =========================================================================
+        const STORAGE_KEY = 'worten_soluciona_tarifas_canarias_v2';
+        // Verificación criptográfica SHA-256 con salt (la clave nunca se almacena en texto plano)
+        const _AUTH_SALT = 'WORTEN_CAN_SOLUCIONA_2026#';
+        const _AUTH_DIGEST = '8c468c8f5194651a89f06f3f29a871b2266b43c123029457591d4645a807861e';
+        
+        let warrantyData = [];
+        let selectedCategory = null;
+        let selectedLetterFilter = 'ALL';
+        let isAdminMode = false;
+
+        // Implementación SHA-256 pura compatible tanto con HTTPS como con file:// local
+        function sha256Pure(ascii) {
+            function rightRotate(value, amount) {
+                return (value >>> amount) | (value << (32 - amount));
+            }
+            const mathPow = Math.pow;
+            const maxWord = mathPow(2, 32);
+            let result = '';
+            const words = [];
+            const asciiBitLength = ascii.length * 8;
+            const hash = [];
+            const k = [];
+            let primeCounter = 0;
+            const isComposite = {};
+            for (let candidate = 2; primeCounter < 64; candidate++) {
+                if (!isComposite[candidate]) {
+                    for (let i = 0; i < 313; i += candidate) {
+                        isComposite[i] = candidate;
+                    }
+                    hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+                    k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+                }
+            }
+            ascii += '\x80';
+            while ((ascii.length % 64) - 56) ascii += '\x00';
+            for (let i = 0; i < ascii.length; i++) {
+                const j = ascii.charCodeAt(i);
+                words[i >> 2] |= j << (((3 - i) % 4) * 8);
+            }
+            words[words.length] = (asciiBitLength / maxWord) | 0;
+            words[words.length] = asciiBitLength;
+            for (let j = 0; j < words.length; ) {
+                const w = words.slice(j, (j += 16));
+                const oldHash = hash.slice(0);
+                for (let i = 0; i < 64; i++) {
+                    const w15 = w[i - 15], w2 = w[i - 2];
+                    const a = hash[0], e = hash[4];
+                    const temp1 = hash[7]
+                        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+                        + ((e & hash[5]) ^ (~e & hash[6]))
+                        + k[i]
+                        + (w[i] = i < 16 ? w[i] : (
+                            w[i - 16]
+                            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                            + w[i - 7]
+                            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+                        ) | 0);
+                    const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+                        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+                    hash.unshift((temp1 + temp2) | 0);
+                    hash[4] = (hash[4] + temp1) | 0;
+                    hash.pop();
+                }
+                for (let i = 0; i < 8; i++) {
+                    hash[i] = (hash[i] + oldHash[i]) | 0;
+                }
+            }
+            for (let i = 0; i < 8; i++) {
+                for (let j = 3; j + 1; j--) {
+                    const b = (hash[i] >> (j * 8)) & 255;
+                    result += (b < 16 ? '0' : '') + b.toString(16);
+                }
+            }
+            return result;
+        }
+
+        function verifyAdminCredentials(plainInput) {
+            const cleanInput = String(plainInput || '').trim();
+            return sha256Pure(_AUTH_SALT + cleanInput) === _AUTH_DIGEST;
+        }
+
+        // =========================================================================
+        // INITIALIZATION
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadWarrantyData();
+            renderAlphabetBar();
+            renderCategoryList();
+            lucide.createIcons();
+        });
+
+        function loadWarrantyData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        warrantyData = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Error leyendo almacenamiento local, usando datos por defecto.', e);
+            }
+            warrantyData = JSON.parse(JSON.stringify(DEFAULT_WARRANTY_DATA));
+        }
+
+        function saveWarrantyDataToLocal() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(warrantyData));
+            } catch (e) {
+                showToast('Error al guardar en el almacenamiento local del navegador.', 'error');
+            }
+        }
+
+        // =========================================================================
+        // ALPHABETICAL SORTING & DIRECTORY RENDERING
+        // =========================================================================
+        function getUniqueSortedCategories() {
+            const categories = [...new Set(warrantyData.map(item => item.category))];
+            return categories.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+        }
+
+        function normalizeText(str) {
+            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        }
+
+        function renderAlphabetBar() {
+            const bar = document.getElementById('alphabetBar');
+            const categories = getUniqueSortedCategories();
+            const availableLetters = new Set(
+                categories.map(c => normalizeText(c).charAt(0).toUpperCase())
+            );
+
+            let html = `
+                <button onclick="setLetterFilter('ALL')" 
+                    class="px-2 py-0.5 text-[11px] font-bold rounded transition-colors ${selectedLetterFilter === 'ALL' ? 'bg-worten-red text-white' : 'bg-slate-200/70 text-slate-600 hover:bg-slate-300'}">
+                    Todas
+                </button>
+            `;
+
+            const alphabet = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'.split('');
+            alphabet.forEach(letter => {
+                if (availableLetters.has(letter)) {
+                    const isActive = selectedLetterFilter === letter;
+                    html += `
+                        <button onclick="setLetterFilter('${letter}')" 
+                            class="w-6 h-6 text-[11px] font-bold rounded flex items-center justify-center transition-colors ${isActive ? 'bg-worten-red text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:border-worten-red hover:text-worten-red'}">
+                            ${letter}
+                        </button>
+                    `;
+                }
+            });
+
+            bar.innerHTML = html;
+        }
+
+        function setLetterFilter(letter) {
+            selectedLetterFilter = letter;
+            renderAlphabetBar();
+            renderCategoryList();
+        }
+
+        function filterCategories() {
+            const input = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (input.value.trim().length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderCategoryList();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderCategoryList();
+        }
+
+        function renderCategoryList() {
+            const container = document.getElementById('categoryList');
+            const searchTerm = normalizeText(document.getElementById('searchInput').value.trim());
+            const allCategories = getUniqueSortedCategories();
+
+            const filtered = allCategories.filter(cat => {
+                const normCat = normalizeText(cat);
+                const matchesSearch = normCat.includes(searchTerm);
+                const matchesLetter = selectedLetterFilter === 'ALL' || normCat.charAt(0).toUpperCase() === selectedLetterFilter;
+                return matchesSearch && matchesLetter;
+            });
+
+            document.getElementById('categoryCountBadge').textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center text-slate-500">
+                        <i data-lucide="search-x" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
+                        <p class="text-sm font-medium">No se encontraron electrodomésticos</p>
+                        <button onclick="resetFilters()" class="mt-2 text-xs font-bold text-worten-red hover:underline">Limpiar filtros</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            let html = '';
+            let currentInitial = '';
+
+            filtered.forEach(cat => {
+                const initial = normalizeText(cat).charAt(0).toUpperCase();
+                if (initial !== currentInitial) {
+                    currentInitial = initial;
+                    html += `
+                        <div class="bg-slate-100/90 px-4 py-1 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider sticky top-0 z-10">
+                            ${currentInitial}
+                        </div>
+                    `;
+                }
+
+                const isSelected = selectedCategory === cat;
+                const sampleItem = warrantyData.find(w => w.category === cat);
+                const deptLabel = sampleItem && sampleItem.department ? sampleItem.department : '';
+                const count1Y = warrantyData.filter(w => w.category === cat && w.years === 1).length;
+                const count3Y = warrantyData.filter(w => w.category === cat && w.years === 3).length;
+
+                html += `
+                    <button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')" 
+                        class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 transition-all ${isSelected ? 'bg-worten-lightred border-l-4 border-worten-red' : 'hover:bg-slate-50'}">
+                        <div class="min-w-0 flex-1">
+                            <span class="block text-sm font-semibold ${isSelected ? 'text-worten-red' : 'text-slate-800'} leading-snug">
+                                ${cat}
+                            </span>
+                            <span class="text-[11px] text-slate-400 font-medium">
+                                ${deptLabel ? deptLabel + ' · ' : ''}${count1Y} tramos (1A)${count3Y > 0 ? ' / ' + count3Y + ' (3A)' : ''}
+                            </span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 ${isSelected ? 'text-worten-red' : 'text-slate-300'}"></i>
+                    </button>
+                `;
+            });
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function resetFilters() {
+            selectedLetterFilter = 'ALL';
+            clearSearch();
+            renderAlphabetBar();
+        }
+
+        // =========================================================================
+        // RENDERING WARRANTY TIERS FOR SELECTED APPLIANCE
+        // =========================================================================
+        function selectCategory(categoryName) {
+            selectedCategory = categoryName;
+            renderCategoryList();
+
+            document.getElementById('welcomeState').classList.add('hidden');
+            const detailView = document.getElementById('warrantyDetailView');
+            detailView.classList.remove('hidden');
+
+            const sampleDept = warrantyData.find(item => item.category === categoryName);
+            document.getElementById('selectedCategoryDepartment').textContent = sampleDept && sampleDept.department ? `Departamento: ${sampleDept.department}` : 'Categoría Seleccionada';
+            document.getElementById('selectedCategoryTitle').textContent = categoryName;
+
+            const items1Year = warrantyData
+                .filter(item => item.category === categoryName && item.years === 1)
+                .sort((a, b) => a.minPrice - b.minPrice);
+
+            const items3Years = warrantyData
+                .filter(item => item.category === categoryName && item.years === 3)
+                .sort((a, b) => a.minPrice - b.minPrice);
+
+            document.getElementById('count1Year').textContent = `${items1Year.length} tramos`;
+            document.getElementById('count3Years').textContent = `${items3Years.length} tramos`;
+
+            document.getElementById('list1Year').innerHTML = renderTierCards(items1Year, 1);
+            document.getElementById('list3Years').innerHTML = renderTierCards(items3Years, 3);
+
+            lucide.createIcons();
+
+            // Smooth scroll on mobile so user sees results immediately
+            if (window.innerWidth < 1024) {
+                detailView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function formatCurrency(value) {
+            return Number(value).toLocaleString('es-ES', {
+                style: 'currency',
+                currency: 'EUR'
+            });
+        }
+
+        function renderTierCards(items, years) {
+            if (items.length === 0) {
+                return `
+                    <div class="bg-white rounded-xl border border-dashed border-slate-300 p-6 text-center">
+                        <p class="text-xs font-medium text-slate-500">Esta categoría no dispone de modalidad de +${years} ${years === 1 ? 'año' : 'años'} en la tarifa oficial.</p>
+                    </div>
+                `;
+            }
+
+            return items.map(item => `
+                <div onclick="openCoverageModal(${item.id})" 
+                    class="group relative bg-white rounded-xl border border-slate-200 hover:border-worten-red p-4 cursor-pointer card-hover">
+                    
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <i data-lucide="layers" class="w-3 h-3 text-worten-red"></i>
+                                Tramo PVP Producto
+                            </span>
+                            <h4 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-worten-red transition-colors">
+                                ${item.tierLabel}
+                            </h4>
+                            ${item.description ? `<p class="text-[11px] font-mono text-slate-400">${item.description}</p>` : ''}
+                        </div>
+
+                        <div class="text-right shrink-0">
+                            <span class="block text-lg sm:text-xl font-extrabold text-slate-900">
+                                ${formatCurrency(item.warrantyPrice)}
+                            </span>
+                            <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                +${item.years} ${item.years === 1 ? 'año' : 'años'} extra
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-mono font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200/80">
+                                SKU: ${item.sku}
+                            </span>
+                            <button type="button" onclick="copySku(event, '${item.sku}')" 
+                                class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors" 
+                                title="Copiar SKU">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            ${isAdminMode ? `
+                                <button type="button" onclick="openEditPriceModal(event, ${item.id})" 
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold rounded-lg transition-colors border border-amber-300">
+                                    <i data-lucide="edit-2" class="w-3 h-3"></i>
+                                    <span>Editar Precio</span>
+                                </button>
+                            ` : `
+                                <span class="text-xs font-semibold text-worten-red opacity-80 group-hover:opacity-100 flex items-center gap-1">
+                                    <span>Ver coberturas</span>
+                                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                                </span>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copySku(event, sku) {
+            event.stopPropagation();
+            const tempInput = document.createElement('input');
+            tempInput.value = sku;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`SKU ${sku} copiado al portapapeles`, 'success');
+        }
+
+        // =========================================================================
+        // MODALS: COVERAGE & LEGAL
+        // =========================================================================
+        function openCoverageModal(itemId) {
+            const highlightBox = document.getElementById('modalWarrantyHighlight');
+            const subtitle = document.getElementById('modalSelectedWarrantySubtitle');
+
+            if (itemId !== null) {
+                const item = warrantyData.find(w => w.id === itemId);
+                if (item) {
+                    highlightBox.classList.remove('hidden');
+                    document.getElementById('modalWarrantyTitle').textContent = `${item.category} (${item.tierLabel})`;
+                    document.getElementById('modalWarrantySku').textContent = `SKU: ${item.sku}`;
+                    document.getElementById('modalWarrantyPrice').textContent = formatCurrency(item.warrantyPrice);
+                    subtitle.textContent = `Extensión de Garantía +${item.years} ${item.years === 1 ? 'Año' : 'Años'} | Worten Soluciona`;
+                }
+            } else {
+                highlightBox.classList.add('hidden');
+                subtitle.textContent = 'Condiciones generales y Nota informativa oficial';
+            }
+
+            document.getElementById('coverageModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openLegalModal() {
+            document.getElementById('legalModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // =========================================================================
+        // ADMIN AUTHENTICATION & PRICE EDITING
+        // =========================================================================
+        function handleAdminButtonClick() {
+            if (isAdminMode) {
+                logoutAdmin();
+            } else {
+                document.getElementById('loginErrorMsg').classList.add('hidden');
+                document.getElementById('adminPasswordInput').value = '';
+                document.getElementById('adminLoginModal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('adminPasswordInput');
+            const icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+        function submitAdminLogin(event) {
+            event.preventDefault();
+            const entered = document.getElementById('adminPasswordInput').value;
+            const isValid = verifyAdminCredentials(entered);
+            if (isValid) {
+                isAdminMode = true;
+                closeModal('adminLoginModal');
+                updateAdminUI();
+                if (selectedCategory) selectCategory(selectedCategory);
+                showToast('Modo Administrador desbloqueado correctamente', 'success');
+            } else {
+                document.getElementById('loginErrorMsg').classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminMode = false;
+            updateAdminUI();
+            if (selectedCategory) selectCategory(selectedCategory);
+            showToast('Sesión de administrador cerrada', 'info');
+        }
+
+        function updateAdminUI() {
+            const banner = document.getElementById('adminBanner');
+            const btn = document.getElementById('adminToggleBtn');
+            const btnText = document.getElementById('adminBtnText');
+            const lockIcon = document.getElementById('adminLockIcon');
+
+            if (isAdminMode) {
+                banner.classList.remove('hidden');
+                btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
+                btn.classList.add('bg-amber-500', 'hover:bg-amber-600');
+                btnText.textContent = 'Admin Activo';
+                lockIcon.setAttribute('data-lucide', 'unlock');
+            } else {
+                banner.classList.add('hidden');
+                btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
+                btn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+                btnText.textContent = 'Modo Admin';
+                lockIcon.setAttribute('data-lucide', 'lock');
+            }
+            lucide.createIcons();
+        }
+
+        function openEditPriceModal(event, itemId) {
+            event.stopPropagation();
+            if (!isAdminMode) return;
+
+            const item = warrantyData.find(w => w.id === itemId);
+            if (!item) return;
+
+            document.getElementById('editItemId').value = item.id;
+            document.getElementById('editCategoryLabel').textContent = item.category;
+            document.getElementById('editTierLabel').textContent = item.tierLabel;
+            document.getElementById('editDurationLabel').textContent = `+${item.years} ${item.years === 1 ? 'Año' : 'Años'}`;
+            document.getElementById('editSkuLabel').textContent = `SKU: ${item.sku}`;
+            document.getElementById('editNewPriceInput').value = item.warrantyPrice.toFixed(2);
+
+            document.getElementById('editPriceModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('editNewPriceInput').focus(), 100);
+        }
+
+        function saveEditedPrice(event) {
+            event.preventDefault();
+            const id = parseInt(document.getElementById('editItemId').value, 10);
+            const newPrice = parseFloat(document.getElementById('editNewPriceInput').value);
+
+            if (isNaN(newPrice) || newPrice < 0) {
+                showToast('Por favor, introduce un precio válido.', 'error');
+                return;
+            }
+
+            const idx = warrantyData.findIndex(w => w.id === id);
+            if (idx !== -1) {
+                warrantyData[idx].warrantyPrice = Math.round(newPrice * 100) / 100;
+                saveWarrantyDataToLocal();
+                closeModal('editPriceModal');
+                if (selectedCategory) selectCategory(selectedCategory);
+                showToast(`Precio actualizado a ${formatCurrency(warrantyData[idx].warrantyPrice)}`, 'success');
+            }
+        }
+
+        function resetToFactoryDefaults() {
+            localStorage.removeItem(STORAGE_KEY);
+            warrantyData = JSON.parse(JSON.stringify(DEFAULT_WARRANTY_DATA));
+            if (selectedCategory) selectCategory(selectedCategory);
+            showToast('Tarifas restauradas a los valores originales', 'info');
+        }
+
+        // =========================================================================
+        // GITHUB PERSISTENCE EXPORT (GENERATES SELF-CONTAINED UPDATED index.html)
+        // =========================================================================
+        function exportUpdatedHTMLForGitHub() {
+            // Clone the current document HTML and inject the updated warrantyData array
+            // directly into DEFAULT_WARRANTY_DATA so committing index.html to GitHub
+            // makes all price edits 100% permanent for all users!
+            const docClone = document.documentElement.cloneNode(true);
+            
+            // Reset UI states in clone to clean initial state
+            const adminBannerClone = docClone.querySelector('#adminBanner');
+            if (adminBannerClone) adminBannerClone.classList.add('hidden');
+            
+            const adminBtnClone = docClone.querySelector('#adminToggleBtn');
+            if (adminBtnClone) {
+                adminBtnClone.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all shadow-sm bg-slate-900 text-white hover:bg-slate-800';
+            }
+            const adminBtnTextClone = docClone.querySelector('#adminBtnText');
+            if (adminBtnTextClone) adminBtnTextClone.textContent = 'Modo Admin';
+
+            const toastClone = docClone.querySelector('#toastContainer');
+            if (toastClone) toastClone.innerHTML = '';
+
+            // Replace data script content with updated array
+            const dataScriptClone = docClone.querySelector('#warranty-data-script');
+            if (dataScriptClone) {
+                const formattedJson = JSON.stringify(warrantyData, null, 4);
+                dataScriptClone.textContent = `\n        // Master Warranty Database (Actualizado el ${new Date().toLocaleDateString('es-ES')})\n        const DEFAULT_WARRANTY_DATA = ${formattedJson};\n    `;
+            }
+
+            const fullHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('Archivo index.html descargado. Súbelo a tu repositorio de GitHub para hacer permanentes los cambios.', 'success');
+        }
+
+        // =========================================================================
+        // TOAST NOTIFICATIONS (REPLACES alert())
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-slate-900 text-white';
+            let iconName = 'info';
+            if (type === 'success') {
+                bgClass = 'bg-emerald-600 text-white';
+                iconName = 'check-circle-2';
+            } else if (type === 'error') {
+                bgClass = 'bg-red-600 text-white';
+                iconName = 'alert-circle';
+            }
+
+            toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-medium pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 max-w-sm`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+    </script>
+</body>
+</html>
