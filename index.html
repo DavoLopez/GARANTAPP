@@ -35,9 +35,11 @@
         }
     </script>
     <style>
-        body {
+        html, body {
             font-family: 'Inter', sans-serif;
             background-color: #F8FAFC;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
         }
         /* Custom Scrollbar for smooth aesthetic */
         ::-webkit-scrollbar {
@@ -54,204 +56,256 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+        /* Hide scrollbar on horizontal mobile alphabet strip */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
         .card-hover {
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .card-hover:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px -5px rgba(227, 6, 19, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        @media (hover: hover) {
+            .card-hover:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 25px -5px rgba(227, 6, 19, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            }
+        }
+        .card-hover:active {
+            transform: scale(0.99);
         }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col">
+<body class="text-slate-800 min-h-screen flex flex-col selection:bg-worten-red selection:text-white">
 
     <!-- Top Navigation Bar -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16 sm:h-20">
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 sm:h-20 gap-2">
                 <!-- Brand Logo & Title -->
-                <div class="flex items-center space-x-3 sm:space-x-4">
-                    <div class="bg-worten-red text-white font-extrabold text-xl sm:text-2xl tracking-tight px-3.5 py-1.5 rounded-lg shadow-sm select-none flex items-center gap-2">
-                        <i data-lucide="lock" class="w-5 h-5 text-white"></i>
+                <div class="flex items-center space-x-2 sm:space-x-4 min-w-0">
+                    <div class="bg-worten-red text-white font-extrabold text-sm sm:text-2xl tracking-tight px-2.5 sm:px-3.5 py-1.5 rounded-xl shadow-xs select-none flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 sm:w-5 sm:h-5 text-white"></i>
                         <span>GARANTAPP</span>
                     </div>
-                    <div class="border-l border-slate-300 pl-3 sm:pl-4">
-                        <span class="block text-sm sm:text-base font-bold text-slate-900 leading-tight">Worten Soluciona</span>
-                        <span class="block text-xs text-slate-500 font-medium">Buscador de Extensión de Garantía</span>
+                    <div class="border-l border-slate-300 pl-2 sm:pl-4 min-w-0">
+                        <span class="block text-xs sm:text-base font-bold text-slate-900 leading-snug truncate">Worten Soluciona</span>
+                        <span class="block text-[11px] sm:text-xs text-slate-500 font-medium truncate">Extensión de Garantía</span>
                     </div>
                 </div>
 
-                <!-- Right Actions: Legal Links & Admin Access -->
-                <div class="flex items-center space-x-2 sm:space-x-3">
-                    <button onclick="openLegalModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+                <!-- Right Actions: Legal Links & GitHub Export -->
+                <div class="flex items-center space-x-1.5 sm:space-x-3 shrink-0">
+                    <button onclick="openLegalModal()" class="inline-flex items-center justify-center gap-1.5 p-2.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 rounded-xl transition-colors" title="Garantía Legal (UE / España)">
                         <i data-lucide="scale" class="w-4 h-4 text-worten-red"></i>
-                        <span>Garantía Legal (UE / España)</span>
+                        <span class="hidden md:inline">Garantía Legal (UE / España)</span>
                     </button>
                     
-                    <button id="adminToggleBtn" onclick="handleAdminButtonClick()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all shadow-sm bg-slate-900 text-white hover:bg-slate-800">
-                        <i id="adminLockIcon" data-lucide="lock" class="w-4 h-4"></i>
-                        <span id="adminBtnText">Modo Admin</span>
+                    <button onclick="exportUpdatedHTMLForGitHub()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-xs bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95" title="Descarga este archivo HTML con tus precios modificados incrustados para subirlo a GitHub">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Guardar para GitHub</span>
+                        <span class="sm:hidden">Guardar</span>
                     </button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Admin Control Banner (Visible only when logged in) -->
-    <div id="adminBanner" class="hidden bg-amber-50 border-b border-amber-200 transition-all">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 text-amber-900">
-                <span class="flex h-2.5 w-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+    <!-- Saved Changes Notice Banner (Visible automatically when custom prices are saved) -->
+    <div id="customChangesBanner" class="hidden bg-emerald-50 border-b border-emerald-200 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 text-emerald-900">
+                <span class="flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
                 <p class="text-xs sm:text-sm font-medium">
-                    <strong>Modo Administrador Activo:</strong> Puedes editar precios directamente. Los cambios se guardan en este navegador y puedes exportar el archivo actualizado para GitHub.
+                    <strong>Tarifas personalizadas guardadas:</strong> Tus modificaciones están almacenadas en este navegador. Pulsa <strong>"Guardar para GitHub"</strong> si deseas descargar el archivo actualizado.
                 </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-                <button onclick="exportUpdatedHTMLForGitHub()" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-colors" title="Descarga este archivo HTML con los nuevos precios incrustados para subirlo a GitHub">
-                    <i data-lucide="github" class="w-3.5 h-3.5"></i>
-                    <span>Exportar HTML para GitHub</span>
-                </button>
-                <button onclick="resetToFactoryDefaults()" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-medium rounded-lg transition-colors" title="Restaurar precios originales">
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <button onclick="resetToFactoryDefaults()" class="inline-flex items-center justify-center gap-1 px-2.5 py-1 bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-semibold rounded-lg transition-colors" title="Restaurar todos los precios originales">
                     <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                    <span>Restaurar</span>
-                </button>
-                <button onclick="logoutAdmin()" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-lg transition-colors">
-                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                    <span>Salir</span>
+                    <span>Restaurar originales</span>
                 </button>
             </div>
         </div>
     </div>
 
     <!-- Main Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        
-        <!-- Mobile Legal Button -->
-        <div class="md:hidden mb-4 flex justify-between items-center bg-white p-3 rounded-xl border border-slate-200 shadow-xs">
-            <span class="text-xs font-medium text-slate-600">Normativa oficial vigente:</span>
-            <button onclick="openLegalModal()" class="inline-flex items-center gap-1 text-xs font-bold text-worten-red">
-                <i data-lucide="scale" class="w-3.5 h-3.5"></i>
-                <span>Ver Garantía Legal</span>
-            </button>
-        </div>
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8">
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
             
             <!-- Left Sidebar: Alphabetical Appliance Directory -->
-            <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col lg:sticky lg:top-24 max-h-[calc(100vh-7rem)]">
-                <div class="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/70">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+            <aside id="directorySidebar" class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)]">
+                <div class="p-3.5 sm:p-5 border-b border-slate-100 bg-slate-50/70">
+                    <div class="flex items-center justify-between mb-2.5 sm:mb-3">
+                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                             <i data-lucide="list-filter" class="w-4 h-4 text-worten-red"></i>
                             <span>Categorías (A - Z)</span>
                         </h2>
-                        <span id="categoryCountBadge" class="text-xs font-semibold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">0</span>
+                        <span id="categoryCountBadge" class="text-xs font-semibold bg-slate-200 text-slate-700 px-2.5 py-0.5 rounded-full">0</span>
                     </div>
                     
                     <!-- Search Input -->
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input 
-                            type="text" 
+                            type="search" 
                             id="searchInput" 
-                            placeholder="Buscar electrodoméstico..." 
-                            class="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-worten-red focus:border-worten-red transition-all"
+                            placeholder="Buscar electrodoméstico (ej. TV, Lavadora...)" 
+                            class="w-full pl-10 pr-10 py-2.5 sm:py-2.5 bg-white border border-slate-300 rounded-xl text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-worten-red focus:border-worten-red transition-all"
                             oninput="filterCategories()"
                         >
-                        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600">
                             <i data-lucide="x-circle" class="w-4 h-4"></i>
                         </button>
                     </div>
 
-                    <!-- Quick Alphabet Filter Bar -->
-                    <div id="alphabetBar" class="flex flex-wrap gap-1 mt-3 pt-2 border-t border-slate-200/70">
+                    <!-- Quick Alphabet Filter Bar (Horizontal swipeable on mobile, wrapped on desktop) -->
+                    <div id="alphabetBar" class="flex items-center lg:flex-wrap gap-1.5 mt-3 pt-2.5 border-t border-slate-200/70 overflow-x-auto no-scrollbar pb-0.5">
                         <!-- Dynamically populated A-Z pills -->
                     </div>
                 </div>
 
                 <!-- Scrollable Category List -->
-                <div id="categoryList" class="overflow-y-auto divide-y divide-slate-100 flex-1 min-h-[240px] max-h-[380px] lg:max-h-[540px]">
+                <div id="categoryList" class="overflow-y-auto divide-y divide-slate-100 flex-1 max-h-[55vh] lg:max-h-[540px]">
                     <!-- Dynamically populated items -->
                 </div>
             </aside>
 
             <!-- Right Main Content: Warranty Tiers (+1 Year & +3 Years) -->
-            <section class="lg:col-span-8 space-y-6">
+            <section class="lg:col-span-8 space-y-4 sm:space-y-6">
                 
                 <!-- Empty / Welcome State -->
-                <div id="welcomeState" class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 text-center shadow-sm">
-                    <div class="w-16 h-16 bg-worten-lightred text-worten-red rounded-2xl flex items-center justify-center mx-auto mb-4">
-                        <i data-lucide="shield-check" class="w-8 h-8"></i>
+                <div id="welcomeState" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-12 text-center shadow-xs">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 bg-worten-lightred text-worten-red rounded-2xl flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="shield-check" class="w-7 h-7 sm:w-8 sm:h-8"></i>
                     </div>
-                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">Consulta de Extensiones de Garantía Worten</h1>
-                    <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto mb-6">
-                        Selecciona un tipo de electrodoméstico o dispositivo en el listado alfabético de la izquierda para visualizar los tramos de precio, SKUs y tarifas para <strong>+1 año</strong> y <strong>+3 años</strong> adicionales.
+                    <h1 class="text-lg sm:text-2xl font-bold text-slate-900 mb-2">Consulta de Extensiones de Garantía Worten</h1>
+                    <p class="text-xs sm:text-base text-slate-600 max-w-xl mx-auto mb-5 sm:mb-6 leading-relaxed">
+                        Selecciona un tipo de electrodoméstico o dispositivo en el listado alfabético para visualizar los tramos de precio, SKUs y tarifas para <strong>+1 año</strong> y <strong>+3 años</strong> adicionales.
                     </p>
-                    <div class="inline-flex flex-wrap justify-center gap-3 text-xs text-slate-500 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200/80">
+                    <div class="inline-flex flex-wrap justify-center gap-2.5 sm:gap-3 text-xs text-slate-600 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200/80">
                         <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i> Ordenado A-Z</span>
-                        <span class="flex items-center gap-1.5"><i data-lucide="mouse-pointer-click" class="w-4 h-4 text-worten-red"></i> Haz clic en una tarifa para ver coberturas</span>
-                        <span class="flex items-center gap-1.5"><i data-lucide="edit-3" class="w-4 h-4 text-amber-600"></i> Edición de precios con clave Admin</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="calculator" class="w-4 h-4 text-blue-600"></i> Buscador por PVP</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="mouse-pointer-click" class="w-4 h-4 text-worten-red"></i> Toca una tarifa para coberturas</span>
                     </div>
                 </div>
 
                 <!-- Selected Appliance Warranty Display -->
-                <div id="warrantyDetailView" class="hidden space-y-6">
+                <div id="warrantyDetailView" class="hidden space-y-4 sm:space-y-6">
                     
-                    <!-- Header Banner for Selected Category -->
-                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <div class="flex items-center gap-2 text-xs font-semibold text-worten-red uppercase tracking-wider mb-1">
-                                <i data-lucide="tag" class="w-3.5 h-3.5"></i>
-                                <span id="selectedCategoryDepartment">Categoría Seleccionada</span>
-                            </div>
-                            <h2 id="selectedCategoryTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900">Nombre Categoría</h2>
-                            <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                                Haz clic sobre cualquier tarjeta de garantía para consultar las condiciones y coberturas oficiales de Worten Soluciona.
-                            </p>
-                        </div>
-                        <button onclick="openCoverageModal(null)" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-worten-lightred hover:bg-red-100 text-worten-red font-semibold text-xs sm:text-sm rounded-xl transition-colors border border-red-200/60">
-                            <i data-lucide="file-text" class="w-4 h-4"></i>
-                            <span>Condiciones Generales</span>
+                    <!-- Mobile Quick Back-to-Categories Bar -->
+                    <div class="lg:hidden flex items-center justify-between gap-2">
+                        <button onclick="scrollToDirectory()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 shadow-xs rounded-xl text-xs font-bold text-slate-700 active:bg-slate-100">
+                            <i data-lucide="arrow-up" class="w-3.5 h-3.5 text-worten-red"></i>
+                            <span>Cambiar Categoría</span>
+                        </button>
+                        <button onclick="openCoverageModal(null)" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-worten-lightred border border-red-200/70 rounded-xl text-xs font-bold text-worten-red active:bg-red-100">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                            <span>Condiciones</span>
                         </button>
                     </div>
 
+                    <!-- Header Banner for Selected Category + Smart PVP Finder -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-worten-red uppercase tracking-wider">
+                                    <i data-lucide="tag" class="w-3.5 h-3.5 shrink-0"></i>
+                                    <span id="selectedCategoryDepartment" class="leading-normal">Categoría Seleccionada</span>
+                                </div>
+                                <h2 id="selectedCategoryTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug break-words">Nombre Categoría</h2>
+                            </div>
+                            <button onclick="openCoverageModal(null)" class="hidden lg:inline-flex shrink-0 items-center justify-center gap-2 px-4 py-2.5 bg-worten-lightred hover:bg-red-100 text-worten-red font-semibold text-xs sm:text-sm rounded-xl transition-colors border border-red-200/60">
+                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                                <span>Condiciones Generales</span>
+                            </button>
+                        </div>
+
+                        <!-- Smart PVP Tier Finder & Mobile Duration Switcher -->
+                        <div class="pt-3.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+                            <!-- PVP Calculator Input -->
+                            <div class="sm:col-span-7 relative">
+                                <label for="productPvpInput" class="block text-xs font-bold text-slate-600 mb-1.5 leading-snug">
+                                    Precio del electrodoméstico (€) <span class="font-normal text-slate-400">· Resalta tramo</span>
+                                </label>
+                                <div class="relative">
+                                    <i data-lucide="euro" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                    <input 
+                                        type="number" 
+                                        id="productPvpInput" 
+                                        inputmode="decimal"
+                                        step="0.01"
+                                        min="0"
+                                        placeholder="Ej: 349,99" 
+                                        oninput="handlePvpHighlight()"
+                                        class="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-worten-red focus:border-worten-red transition-all"
+                                    >
+                                    <button id="clearPvpBtn" onclick="clearPvpInput()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600">
+                                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Mobile/Tablet Duration Tab Switcher -->
+                            <div class="sm:col-span-5">
+                                <span class="block text-xs font-bold text-slate-600 mb-1.5 leading-snug">
+                                    Filtrar duración
+                                </span>
+                                <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl border border-slate-200/80 gap-1">
+                                    <button type="button" id="tabDurationALL" onclick="setMobileDurationTab('ALL')" class="py-2 text-xs font-bold rounded-lg transition-all bg-white text-slate-900 shadow-xs">
+                                        Ambos
+                                    </button>
+                                    <button type="button" id="tabDuration1" onclick="setMobileDurationTab('1')" class="py-2 text-xs font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                                        +1 Año
+                                    </button>
+                                    <button type="button" id="tabDuration3" onclick="setMobileDurationTab('3')" class="py-2 text-xs font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+                                        +3 Años
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Two-Column Comparison: +1 Year vs +3 Years -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                         
                         <!-- Column +1 Year -->
-                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                        <div id="col1Year" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
+                            <div class="bg-slate-900 text-white px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between">
                                 <div class="flex items-center gap-2.5">
                                     <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center font-bold text-sm">
                                         +1
                                     </div>
                                     <div>
-                                        <h3 class="font-bold text-base leading-tight">Extensión +1 Año</h3>
-                                        <p class="text-xs text-slate-300">Adicional a la garantía legal</p>
+                                        <h3 class="font-bold text-sm sm:text-base leading-tight">Extensión +1 Año</h3>
+                                        <p class="text-[11px] sm:text-xs text-slate-300">Adicional a la garantía legal</p>
                                     </div>
                                 </div>
                                 <span id="count1Year" class="text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-full">0 tramos</span>
                             </div>
-                            <div id="list1Year" class="p-4 sm:p-5 space-y-3 flex-1 bg-slate-50/40">
+                            <div id="list1Year" class="p-3 sm:p-5 space-y-2.5 sm:space-y-3 flex-1 bg-slate-50/40">
                                 <!-- Cards populated via JS -->
                             </div>
                         </div>
 
                         <!-- Column +3 Years -->
-                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                            <div class="bg-worten-red text-white px-5 py-4 flex items-center justify-between">
+                        <div id="col3Years" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
+                            <div class="bg-worten-red text-white px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between">
                                 <div class="flex items-center gap-2.5">
                                     <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center font-bold text-sm">
                                         +3
                                     </div>
                                     <div>
-                                        <h3 class="font-bold text-base leading-tight">Extensión +3 Años</h3>
-                                        <p class="text-xs text-red-100">Adicional a la garantía legal</p>
+                                        <h3 class="font-bold text-sm sm:text-base leading-tight">Extensión +3 Años</h3>
+                                        <p class="text-[11px] sm:text-xs text-red-100">Adicional a la garantía legal</p>
                                     </div>
                                 </div>
                                 <span id="count3Years" class="text-xs font-semibold bg-black/20 px-2.5 py-1 rounded-full">0 tramos</span>
                             </div>
-                            <div id="list3Years" class="p-4 sm:p-5 space-y-3 flex-1 bg-slate-50/40">
+                            <div id="list3Years" class="p-3 sm:p-5 space-y-2.5 sm:space-y-3 flex-1 bg-slate-50/40">
                                 <!-- Cards populated via JS -->
                             </div>
                         </div>
@@ -298,117 +352,104 @@
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 1: OFFICIAL WORTEN COVERAGE DETAILS                             -->
+    <!-- MODAL 1: OFFICIAL WORTEN SOLUCIONA COVERAGE & EXCLUSIONS              -->
     <!-- ===================================================================== -->
-    <div id="coverageModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <!-- Modal Header -->
-            <div class="bg-worten-red text-white px-6 py-4 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div class="bg-white text-worten-red font-extrabold px-2.5 py-1 rounded text-sm">worten</div>
+    <div id="coverageModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-worten-red text-white px-5 py-4 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
                     <div>
-                        <h3 class="font-bold text-base sm:text-lg leading-tight">Coberturas de Extensión de Garantía</h3>
-                        <p id="modalSelectedWarrantySubtitle" class="text-xs text-red-100">Condiciones generales y Nota informativa</p>
+                        <h3 class="font-bold text-base leading-tight">Coberturas Worten Soluciona</h3>
+                        <p id="coverageModalSubtitle" class="text-xs text-red-100">Condiciones generales y Nota informativa oficial</p>
                     </div>
                 </div>
-                <button onclick="closeModal('coverageModal')" class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors">
+                <button onclick="closeModal('coverageModal')" class="text-white/80 hover:text-white p-1.5 rounded-lg">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Selected SKU Highlight Box (Shown when clicking a specific warranty card) -->
-            <div id="modalWarrantyHighlight" class="hidden bg-slate-50 border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <span class="text-xs font-semibold text-slate-500 uppercase block">Garantía Seleccionada</span>
-                    <span id="modalWarrantyTitle" class="text-sm font-bold text-slate-900">Electrodoméstico - Tramo</span>
-                </div>
-                <div class="flex items-center gap-3">
-                    <span id="modalWarrantySku" class="text-xs font-mono bg-white border border-slate-300 px-2.5 py-1 rounded-md text-slate-700">SKU: 0000000</span>
-                    <span id="modalWarrantyPrice" class="text-base font-extrabold text-worten-red">0,00 €</span>
-                </div>
-            </div>
-
-            <!-- Modal Body (Scrollable Official Conditions) -->
-            <div class="p-6 max-h-[68vh] overflow-y-auto space-y-5 text-sm text-slate-700 leading-relaxed">
-                
-                <!-- Key Highlights Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
-                        <div class="flex items-center gap-2 font-bold text-emerald-900 mb-1">
-                            <i data-lucide="calendar-plus" class="w-4 h-4 text-emerald-600"></i>
-                            <span>Plazo de Contratación</span>
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-700">
+                <!-- Selected Warranty Summary Box -->
+                <div id="selectedWarrantyHighlight" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span id="modalSelectedCat" class="text-[11px] font-bold uppercase text-worten-red block">Categoría</span>
+                            <h4 id="modalSelectedTier" class="text-base font-extrabold text-slate-900">Tramo</h4>
+                            <p id="modalSelectedDesc" class="text-xs font-mono text-slate-500 mt-0.5"></p>
                         </div>
-                        <p class="text-xs text-emerald-800">Puede adquirirse junto al producto o durante los <strong>30 días posteriores</strong> a la compra. Entra en vigor al día siguiente de caducar la garantía legal (3 años).</p>
-                    </div>
-                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
-                        <div class="flex items-center gap-2 font-bold text-emerald-900 mb-1">
-                            <i data-lucide="wrench" class="w-4 h-4 text-emerald-600"></i>
-                            <span>0 € en Reparaciones</span>
+                        <div class="text-right">
+                            <span id="modalSelectedPrice" class="text-xl font-extrabold text-slate-900 block">0,00 €</span>
+                            <span id="modalSelectedSku" class="text-xs font-mono bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-600">SKU: -</span>
                         </div>
-                        <p class="text-xs text-emerald-800">Cubre piezas, mano de obra, envíos y transportes por averías mecánicas o eléctricas sin cargo adicional para el cliente.</p>
                     </div>
                 </div>
 
-                <!-- What is Covered -->
-                <div>
-                    <h4 class="font-bold text-slate-900 text-base flex items-center gap-2 mb-2.5">
-                        <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
-                        <span>¿Qué incluye la Extensión de Garantía Worten?</span>
+                <!-- Key Rules -->
+                <div class="space-y-2.5">
+                    <h4 class="font-bold text-slate-900 flex items-center gap-2 text-sm">
+                        <i data-lucide="clock" class="w-4 h-4 text-worten-red"></i>
+                        <span>Vigencia y Contratación</span>
                     </h4>
-                    <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
-                        <li class="flex items-start gap-2.5">
-                            <span class="font-bold text-worten-red">1.</span>
-                            <span><strong>Reparación o sustitución de componentes:</strong> Derecho a reparación sin cargo (incluyendo mano de obra, piezas, envíos y transportes) ante averías mecánicas o eléctricas ocurridas tras finalizar la garantía legal.</span>
-                        </li>
-                        <li class="flex items-start gap-2.5">
-                            <span class="font-bold text-worten-red">2.</span>
-                            <span><strong>Sustitución por Pérdida Total o reparación inviable:</strong> Si el coste de reparación supera el valor comercial del producto, Worten sustituirá el artículo por uno nuevo idéntico o de características técnicas equivalentes (hasta el valor de adquisición original). El nuevo artículo contará con su propia garantía legal de 3 años.</span>
-                        </li>
-                        <li class="flex items-start gap-2.5">
-                            <span class="font-bold text-worten-red">3.</span>
-                            <span><strong>Sustitución directa en artículos de menor importe:</strong> Para artículos menores a <strong>100 €</strong> en Pequeño Electrodoméstico y menores a <strong>50 €</strong> en MP3/MP4/GPS, informática fija y telefonía fija declarados pérdida total, se procederá a la sustitución directa por uno equivalente.</span>
-                        </li>
-                        <li class="flex items-start gap-2.5">
-                            <span class="font-bold text-worten-red">4.</span>
-                            <span><strong>Asistencia a domicilio sin coste adicional:</strong> En <strong>Grandes Electrodomésticos</strong> la intervención técnica se realiza en el domicilio del cliente. En <strong>TVs de más de 32 pulgadas</strong> se realiza recogida y posterior entrega a domicilio sin coste. El resto puede entregarse en cualquier tienda Worten o solicitar atención domiciliaria.</span>
-                        </li>
+                    <ul class="space-y-1.5 text-slate-600 list-disc pl-5">
+                        <li>Puede adquirirse junto al producto o durante los <strong>30 días posteriores</strong> a la compra.</li>
+                        <li>Prolonga la protección por <strong>+1 año o +3 años</strong> adicionales y entra en vigor al día siguiente de caducar la garantía legal (3 años en España según RDL 7/2021).</li>
                     </ul>
+                </div>
+
+                <!-- What is Included -->
+                <div class="space-y-2.5">
+                    <h4 class="font-bold text-slate-900 flex items-center gap-2 text-sm">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                        <span>¿Qué incluye la Extensión de Garantía?</span>
+                    </h4>
+                    <div class="grid grid-cols-1 gap-2.5">
+                        <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3">
+                            <p class="font-semibold text-emerald-950">1. Reparación sin coste (0 €)</p>
+                            <p class="text-xs text-emerald-900/90 mt-0.5">Reparación o sustitución de componentes por averías mecánicas o eléctricas, incluyendo mano de obra, envíos y transportes.</p>
+                        </div>
+                        <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3">
+                            <p class="font-semibold text-emerald-950">2. Sustitución por equipo nuevo si no es viable reparar</p>
+                            <p class="text-xs text-emerald-900/90 mt-0.5">Si el coste de reparación supera el valor comercial, se sustituye por un artículo nuevo idéntico o equivalente (hasta el valor de adquisición original).</p>
+                        </div>
+                        <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3">
+                            <p class="font-semibold text-emerald-950">3. Reemplazo directo en Pérdida Total (gama básica)</p>
+                            <p class="text-xs text-emerald-900/90 mt-0.5">Sustitución directa por otro equivalente en artículos <strong>&lt; 100 €</strong> de Pequeño Electrodoméstico y <strong>&lt; 50 €</strong> de MP3/MP4/GPS, Informática Fija y Telefonía Fija.</p>
+                        </div>
+                        <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3">
+                            <p class="font-semibold text-blue-950">4. Asistencia a domicilio incluida</p>
+                            <p class="text-xs text-blue-900/90 mt-0.5">Reparación en domicilio sin coste para <strong>Grandes Electrodomésticos</strong> y recogida/entrega gratuita a domicilio para <strong>TVs de más de 32 pulgadas</strong>.</p>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Exclusions -->
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-                    <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-2">
-                        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>
+                <div class="space-y-2">
+                    <h4 class="font-bold text-slate-900 flex items-center gap-2 text-sm">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i>
                         <span>Principales Exclusiones (No cubierto)</span>
                     </h4>
-                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-slate-600 list-disc pl-4">
-                        <li>Mantenimiento, limpieza, recarga de gas o revisiones periódicas.</li>
-                        <li>Uso profesional o distinto al uso particular habitual.</li>
-                        <li>Daños por oxidación, corrosión, humedad o plagas.</li>
-                        <li>Accesorios y consumibles (filtros, cables, baterías, mandos, cargadores).</li>
-                        <li>Problemas de software, pérdida de datos o copias de seguridad.</li>
-                        <li>Deficiencias del suministro eléctrico o transportes ajenos a Worten.</li>
-                        <li>Daños estéticos (esmaltes, pinturas, cromados) o efecto <em>Burn-In</em> en pantallas OLED/LED.</li>
-                        <li>Golpes, caídas, mal uso accidental o manipulación por terceros ajenos a Worten.</li>
+                    <ul class="space-y-1 text-xs text-slate-600 list-disc pl-5">
+                        <li>Mantenimiento, limpieza, revisiones periódicas o recargas de gas.</li>
+                        <li>Uso profesional o distinto del uso doméstico particular habitual.</li>
+                        <li>Daños físicos por caídas, golpes, mal uso, humedad, oxidación o corrosión.</li>
+                        <li>Accesorios y consumibles (baterías, cables, cargadores, mandos, filtros).</li>
+                        <li>Problemas de software, pérdida de datos o desgaste de pantalla OLED por imagen estática (<em>Burn-In</em>).</li>
+                        <li>Averías por deficiencias eléctricas, plagas o manipulación por terceros ajenos a Worten.</li>
                     </ul>
                 </div>
 
-                <!-- Support Info -->
-                <div class="text-xs text-slate-500 bg-red-50/60 border border-red-100 rounded-xl p-3.5 flex items-center justify-between gap-3">
-                    <div>
-                        <strong class="text-slate-800 block mb-0.5">¿Cómo solicitar asistencia en caso de avería?</strong>
-                        <span>Presenta la factura del producto y de la Extensión de Garantía en tienda o accede al Centro de Soporte online.</span>
-                    </div>
-                    <a href="https://canarias.worten.es/ayuda" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-semibold text-worten-red hover:bg-red-50 transition-colors">
-                        Soporte Worten
+                <div class="bg-slate-100 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
+                    <span class="text-slate-600">Tramitación exclusiva a través del Centro de Soporte Worten:</span>
+                    <a href="https://canarias.worten.es/ayuda" target="_blank" rel="noopener noreferrer" class="font-bold text-worten-red hover:underline inline-flex items-center gap-1">
+                        <span>canarias.worten.es/ayuda</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                     </a>
                 </div>
-
             </div>
 
-            <!-- Modal Footer -->
-            <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-end">
-                <button onclick="closeModal('coverageModal')" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition-colors">
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+                <button onclick="closeModal('coverageModal')" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl">
                     Entendido
                 </button>
             </div>
@@ -416,60 +457,45 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 2: LEGAL GUARANTEES (EU & SPAIN GOVERNMENT LINKS)               -->
+    <!-- MODAL 2: EUROPEAN & SPANISH LEGAL GUARANTEE LINKS                     -->
     <!-- ===================================================================== -->
-    <div id="legalModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
+    <div id="legalModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
                     <i data-lucide="scale" class="w-5 h-5 text-worten-red"></i>
-                    <h3 class="font-bold text-base sm:text-lg">Normativa de Garantía Legal</h3>
+                    <h3 class="font-bold text-base">Garantía Legal en España y Europa</h3>
                 </div>
-                <button onclick="closeModal('legalModal')" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                <button onclick="closeModal('legalModal')" class="text-white/80 hover:text-white p-1 rounded-lg">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-6 space-y-4 text-sm text-slate-700">
-                <p>
-                    La <strong>Extensión de Garantía Worten (+1 o +3 años)</strong> es un servicio comercial adicional e independiente que comienza <strong>una vez finalizada la garantía legal obligatoria</strong> del fabricante/vendedor.
+            <div class="p-5 sm:p-6 space-y-4 text-xs sm:text-sm text-slate-700">
+                <p class="leading-relaxed">
+                    De conformidad con el <strong>Real Decreto-ley 7/2021</strong> y las directivas europeas de consumo, todos los productos nuevos adquiridos en España disponen de <strong>3 años de garantía legal</strong> frente a faltas de conformidad.
                 </p>
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs text-slate-600">
-                    <p>• <strong>Garantía Legal en España:</strong> 3 años para productos nuevos adquiridos a partir del 1 de enero de 2022 (Real Decreto-ley 7/2021).</p>
-                    <p>• <strong>Garantía Comercial Worten Soluciona:</strong> Amplía la protección a un total de <strong>4 años</strong> (con extensión +1 año) o <strong>6 años</strong> (con extensión +3 años).</p>
-                </div>
-
-                <div class="space-y-3 pt-2">
-                    <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500">Enlaces Oficiales de Consulta</h4>
-                    
-                    <a href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_es.htm" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition-all group">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0">
-                                UE
-                            </div>
-                            <div>
-                                <span class="font-bold text-slate-900 block group-hover:text-blue-700">Garantías Legales en la Unión Europea</span>
-                                <span class="text-xs text-slate-500 break-all">europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_es.htm</span>
-                            </div>
+                <p class="text-slate-600">
+                    La <strong>Extensión de Garantía Worten (+1 o +3 años)</strong> es independiente y comienza una vez finalizada la garantía legal, ampliando la cobertura total hasta <strong>4 o 6 años</strong>.
+                </p>
+                <div class="space-y-2.5 pt-1">
+                    <a href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_es.htm" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition-colors group">
+                        <div>
+                            <span class="block font-bold text-blue-950">Unión Europea · Your Europe</span>
+                            <span class="text-xs text-blue-700">Normativa oficial de garantías para consumidores en la UE</span>
                         </div>
-                        <i data-lucide="external-link" class="w-4 h-4 text-slate-400 group-hover:text-blue-600 shrink-0 ml-2"></i>
+                        <i data-lucide="external-link" class="w-4 h-4 text-blue-700 shrink-0"></i>
                     </a>
-
-                    <a href="https://administracion.gob.es/en/tu-espacio-europeo/derechos-obligaciones/ciudadanos/consumidores/compraventa/garantias" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-worten-red hover:bg-red-50/30 transition-all group">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs shrink-0">
-                                GOB
-                            </div>
-                            <div>
-                                <span class="font-bold text-slate-900 block group-hover:text-worten-red">Políticas de Garantía - Gobierno de España</span>
-                                <span class="text-xs text-slate-500 break-all">administracion.gob.es/.../consumidores/compraventa/garantias</span>
-                            </div>
+                    <a href="https://administracion.gob.es/en/tu-espacio-europeo/derechos-obligaciones/ciudadanos/consumidores/compraventa/garantias" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-colors group">
+                        <div>
+                            <span class="block font-bold text-slate-900">Gobierno de España · Punto de Acceso General</span>
+                            <span class="text-xs text-slate-600">Derechos y obligaciones en compraventa y garantías</span>
                         </div>
-                        <i data-lucide="external-link" class="w-4 h-4 text-slate-400 group-hover:text-worten-red shrink-0 ml-2"></i>
+                        <i data-lucide="external-link" class="w-4 h-4 text-slate-600 shrink-0"></i>
                     </a>
                 </div>
             </div>
-            <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-end">
-                <button onclick="closeModal('legalModal')" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl">
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button onclick="closeModal('legalModal')" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl">
                     Cerrar
                 </button>
             </div>
@@ -477,58 +503,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 3: ADMIN LOGIN MODAL                                            -->
-    <!-- ===================================================================== -->
-    <div id="adminLoginModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center">
-                        <i data-lucide="key-round" class="w-4 h-4"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-slate-900 text-base">Acceso Administrador</h3>
-                        <p class="text-xs text-slate-500">Introduce la clave para editar tarifas</p>
-                    </div>
-                </div>
-                <button onclick="closeModal('adminLoginModal')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <form onsubmit="submitAdminLogin(event)" class="p-6 space-y-4">
-                <div>
-                    <label for="adminPasswordInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Contraseña de Administrador</label>
-                    <div class="relative">
-                        <input 
-                            type="password" 
-                            id="adminPasswordInput" 
-                            required
-                            placeholder="••••••••••••"
-                            class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-worten-red focus:border-worten-red pr-10"
-                        >
-                        <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                            <i id="eyeIcon" data-lucide="eye" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                    <p id="loginErrorMsg" class="hidden text-xs font-semibold text-red-600 mt-2 flex items-center gap-1">
-                        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
-                        <span>Contraseña incorrecta. Inténtalo de nuevo.</span>
-                    </p>
-                </div>
-                <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('adminLoginModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">
-                        Cancelar
-                    </button>
-                    <button type="submit" class="px-5 py-2 bg-worten-red hover:bg-worten-darkred text-white text-sm font-semibold rounded-xl shadow-sm transition-colors">
-                        Desbloquear Edición
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 4: EDIT WARRANTY PRICE MODAL                                   -->
+    <!-- MODAL 3: EDIT WARRANTY PRICE MODAL (DIRECT ACCESS)                    -->
     <!-- ===================================================================== -->
     <div id="editPriceModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
@@ -901,92 +876,20 @@
         // =========================================================================
         // STATE & CONFIGURATION
         // =========================================================================
-        const STORAGE_KEY = 'worten_soluciona_tarifas_canarias_v2';
-        // Verificación criptográfica SHA-256 con salt (la clave nunca se almacena en texto plano)
-        const _AUTH_SALT = 'WORTEN_CAN_SOLUCIONA_2026#';
-        const _AUTH_DIGEST = '8c468c8f5194651a89f06f3f29a871b2266b43c123029457591d4645a807861e';
+        const STORAGE_KEY = 'worten_soluciona_tarifas_canarias_v3';
         
         let warrantyData = [];
         let selectedCategory = null;
         let selectedLetterFilter = 'ALL';
-        let isAdminMode = false;
-
-        // Implementación SHA-256 pura compatible tanto con HTTPS como con file:// local
-        function sha256Pure(ascii) {
-            function rightRotate(value, amount) {
-                return (value >>> amount) | (value << (32 - amount));
-            }
-            const mathPow = Math.pow;
-            const maxWord = mathPow(2, 32);
-            let result = '';
-            const words = [];
-            const asciiBitLength = ascii.length * 8;
-            const hash = [];
-            const k = [];
-            let primeCounter = 0;
-            const isComposite = {};
-            for (let candidate = 2; primeCounter < 64; candidate++) {
-                if (!isComposite[candidate]) {
-                    for (let i = 0; i < 313; i += candidate) {
-                        isComposite[i] = candidate;
-                    }
-                    hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
-                    k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
-                }
-            }
-            ascii += '\x80';
-            while ((ascii.length % 64) - 56) ascii += '\x00';
-            for (let i = 0; i < ascii.length; i++) {
-                const j = ascii.charCodeAt(i);
-                words[i >> 2] |= j << (((3 - i) % 4) * 8);
-            }
-            words[words.length] = (asciiBitLength / maxWord) | 0;
-            words[words.length] = asciiBitLength;
-            for (let j = 0; j < words.length; ) {
-                const w = words.slice(j, (j += 16));
-                const oldHash = hash.slice(0);
-                for (let i = 0; i < 64; i++) {
-                    const w15 = w[i - 15], w2 = w[i - 2];
-                    const a = hash[0], e = hash[4];
-                    const temp1 = hash[7]
-                        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
-                        + ((e & hash[5]) ^ (~e & hash[6]))
-                        + k[i]
-                        + (w[i] = i < 16 ? w[i] : (
-                            w[i - 16]
-                            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
-                            + w[i - 7]
-                            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
-                        ) | 0);
-                    const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
-                        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-                    hash.unshift((temp1 + temp2) | 0);
-                    hash[4] = (hash[4] + temp1) | 0;
-                    hash.pop();
-                }
-                for (let i = 0; i < 8; i++) {
-                    hash[i] = (hash[i] + oldHash[i]) | 0;
-                }
-            }
-            for (let i = 0; i < 8; i++) {
-                for (let j = 3; j + 1; j--) {
-                    const b = (hash[i] >> (j * 8)) & 255;
-                    result += (b < 16 ? '0' : '') + b.toString(16);
-                }
-            }
-            return result;
-        }
-
-        function verifyAdminCredentials(plainInput) {
-            const cleanInput = String(plainInput || '').trim();
-            return sha256Pure(_AUTH_SALT + cleanInput) === _AUTH_DIGEST;
-        }
+        let mobileDurationTab = 'ALL'; // 'ALL' | '1' | '3'
+        let currentProductPvp = null;
 
         // =========================================================================
-        // INITIALIZATION
+        // INITIALIZATION & STORAGE
         // =========================================================================
-        document.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', () => {
             loadWarrantyData();
+            updateCustomBannerVisibility();
             renderAlphabetBar();
             renderCategoryList();
             lucide.createIcons();
@@ -1003,7 +906,7 @@
                     }
                 }
             } catch (e) {
-                console.warn('Error leyendo almacenamiento local, usando datos por defecto.', e);
+                console.warn('Error leyendo localStorage, cargando datos por defecto.', e);
             }
             warrantyData = JSON.parse(JSON.stringify(DEFAULT_WARRANTY_DATA));
         }
@@ -1011,33 +914,39 @@
         function saveWarrantyDataToLocal() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(warrantyData));
+                updateCustomBannerVisibility();
             } catch (e) {
-                showToast('Error al guardar en el almacenamiento local del navegador.', 'error');
+                console.error('Error guardando en localStorage:', e);
             }
         }
 
-        // =========================================================================
-        // ALPHABETICAL SORTING & DIRECTORY RENDERING
-        // =========================================================================
-        function getUniqueSortedCategories() {
-            const categories = [...new Set(warrantyData.map(item => item.category))];
-            return categories.sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+        function updateCustomBannerVisibility() {
+            const banner = document.getElementById('customChangesBanner');
+            if (!banner) return;
+            const hasSavedCustom = localStorage.getItem(STORAGE_KEY) !== null;
+            banner.classList.toggle('hidden', !hasSavedCustom);
         }
 
+        // =========================================================================
+        // ALPHABETICAL DIRECTORY & SEARCH
+        // =========================================================================
         function normalizeText(str) {
-            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+            return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        }
+
+        function getUniqueSortedCategories() {
+            const uniqueSet = new Set(warrantyData.map(item => item.category));
+            return Array.from(uniqueSet).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
         }
 
         function renderAlphabetBar() {
             const bar = document.getElementById('alphabetBar');
             const categories = getUniqueSortedCategories();
-            const availableLetters = new Set(
-                categories.map(c => normalizeText(c).charAt(0).toUpperCase())
-            );
+            const availableLetters = new Set(categories.map(c => normalizeText(c).charAt(0).toUpperCase()));
 
             let html = `
                 <button onclick="setLetterFilter('ALL')" 
-                    class="px-2 py-0.5 text-[11px] font-bold rounded transition-colors ${selectedLetterFilter === 'ALL' ? 'bg-worten-red text-white' : 'bg-slate-200/70 text-slate-600 hover:bg-slate-300'}">
+                    class="shrink-0 px-2.5 py-1.5 sm:px-2 sm:py-0.5 text-xs sm:text-[11px] font-bold rounded-lg transition-colors ${selectedLetterFilter === 'ALL' ? 'bg-worten-red text-white shadow-xs' : 'bg-slate-200/70 text-slate-600 hover:bg-slate-300'}">
                     Todas
                 </button>
             `;
@@ -1048,7 +957,7 @@
                     const isActive = selectedLetterFilter === letter;
                     html += `
                         <button onclick="setLetterFilter('${letter}')" 
-                            class="w-6 h-6 text-[11px] font-bold rounded flex items-center justify-center transition-colors ${isActive ? 'bg-worten-red text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:border-worten-red hover:text-worten-red'}">
+                            class="shrink-0 w-8 h-8 sm:w-6 sm:h-6 text-xs sm:text-[11px] font-bold rounded-lg flex items-center justify-center transition-colors ${isActive ? 'bg-worten-red text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:border-worten-red hover:text-worten-red'}">
                             ${letter}
                         </button>
                     `;
@@ -1130,7 +1039,7 @@
 
                 html += `
                     <button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')" 
-                        class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 transition-all ${isSelected ? 'bg-worten-lightred border-l-4 border-worten-red' : 'hover:bg-slate-50'}">
+                        class="w-full text-left px-4 py-3.5 sm:py-3.5 flex items-center justify-between gap-3 transition-all active:bg-red-50/70 ${isSelected ? 'bg-worten-lightred border-l-4 border-worten-red' : 'hover:bg-slate-50'}">
                         <div class="min-w-0 flex-1">
                             <span class="block text-sm font-semibold ${isSelected ? 'text-worten-red' : 'text-slate-800'} leading-snug">
                                 ${cat}
@@ -1154,6 +1063,79 @@
             renderAlphabetBar();
         }
 
+        function scrollToDirectory() {
+            const sidebar = document.getElementById('directorySidebar');
+            if (sidebar) {
+                sidebar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function setMobileDurationTab(tab) {
+            mobileDurationTab = tab;
+            ['ALL', '1', '3'].forEach(t => {
+                const btn = document.getElementById(`tabDuration${t}`);
+                if (!btn) return;
+                if (t === tab) {
+                    btn.className = 'py-2 text-xs font-bold rounded-lg transition-all bg-white text-slate-900 shadow-xs';
+                } else {
+                    btn.className = 'py-2 text-xs font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+                }
+            });
+
+            const col1 = document.getElementById('col1Year');
+            const col3 = document.getElementById('col3Years');
+            if (col1 && col3) {
+                col1.classList.toggle('hidden', tab === '3');
+                col3.classList.toggle('hidden', tab === '1');
+            }
+        }
+
+        function handlePvpHighlight() {
+            const input = document.getElementById('productPvpInput');
+            const clearBtn = document.getElementById('clearPvpBtn');
+            const rawVal = input.value.trim();
+
+            if (rawVal.length > 0) {
+                clearBtn.classList.remove('hidden');
+                const parsed = parseFloat(rawVal.replace(',', '.'));
+                currentProductPvp = !isNaN(parsed) && parsed >= 0 ? parsed : null;
+            } else {
+                clearBtn.classList.add('hidden');
+                currentProductPvp = null;
+            }
+
+            if (selectedCategory) {
+                rerenderSelectedLists();
+            }
+        }
+
+        function clearPvpInput() {
+            const input = document.getElementById('productPvpInput');
+            input.value = '';
+            document.getElementById('clearPvpBtn').classList.add('hidden');
+            currentProductPvp = null;
+            if (selectedCategory) {
+                rerenderSelectedLists();
+            }
+        }
+
+        function rerenderSelectedLists() {
+            const items1Year = warrantyData
+                .filter(item => item.category === selectedCategory && item.years === 1)
+                .sort((a, b) => a.minPrice - b.minPrice);
+
+            const items3Years = warrantyData
+                .filter(item => item.category === selectedCategory && item.years === 3)
+                .sort((a, b) => a.minPrice - b.minPrice);
+
+            document.getElementById('count1Year').textContent = `${items1Year.length} tramos`;
+            document.getElementById('count3Years').textContent = `${items3Years.length} tramos`;
+
+            document.getElementById('list1Year').innerHTML = renderTierCards(items1Year, 1);
+            document.getElementById('list3Years').innerHTML = renderTierCards(items3Years, 3);
+            lucide.createIcons();
+        }
+
         // =========================================================================
         // RENDERING WARRANTY TIERS FOR SELECTED APPLIANCE
         // =========================================================================
@@ -1169,25 +1151,13 @@
             document.getElementById('selectedCategoryDepartment').textContent = sampleDept && sampleDept.department ? `Departamento: ${sampleDept.department}` : 'Categoría Seleccionada';
             document.getElementById('selectedCategoryTitle').textContent = categoryName;
 
-            const items1Year = warrantyData
-                .filter(item => item.category === categoryName && item.years === 1)
-                .sort((a, b) => a.minPrice - b.minPrice);
-
-            const items3Years = warrantyData
-                .filter(item => item.category === categoryName && item.years === 3)
-                .sort((a, b) => a.minPrice - b.minPrice);
-
-            document.getElementById('count1Year').textContent = `${items1Year.length} tramos`;
-            document.getElementById('count3Years').textContent = `${items3Years.length} tramos`;
-
-            document.getElementById('list1Year').innerHTML = renderTierCards(items1Year, 1);
-            document.getElementById('list3Years').innerHTML = renderTierCards(items3Years, 3);
-
-            lucide.createIcons();
+            rerenderSelectedLists();
 
             // Smooth scroll on mobile so user sees results immediately
             if (window.innerWidth < 1024) {
-                detailView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                setTimeout(() => {
+                    detailView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 60);
             }
         }
 
@@ -1196,6 +1166,11 @@
                 style: 'currency',
                 currency: 'EUR'
             });
+        }
+
+        function isPvpInTier(pvp, item) {
+            if (pvp === null) return false;
+            return pvp >= item.minPrice && pvp <= item.maxPrice;
         }
 
         function renderTierCards(items, years) {
@@ -1207,61 +1182,72 @@
                 `;
             }
 
-            return items.map(item => `
+            return items.map(item => {
+                const isMatched = isPvpInTier(currentProductPvp, item);
+                const cardBorderClass = isMatched
+                    ? 'border-2 border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-50/30'
+                    : 'border border-slate-200 hover:border-worten-red bg-white';
+
+                return `
                 <div onclick="openCoverageModal(${item.id})" 
-                    class="group relative bg-white rounded-xl border border-slate-200 hover:border-worten-red p-4 cursor-pointer card-hover">
+                    class="group relative rounded-2xl p-4 sm:p-5 cursor-pointer card-hover ${cardBorderClass}">
                     
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="space-y-1">
-                            <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                <i data-lucide="layers" class="w-3 h-3 text-worten-red"></i>
-                                Tramo PVP Producto
+                    ${isMatched ? `
+                        <div class="mb-3 inline-flex items-center gap-1.5 bg-emerald-600 text-white text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>Tramo exacto para ${formatCurrency(currentProductPvp)}</span>
+                        </div>
+                    ` : ''}
+
+                    <div class="flex flex-col xs:flex-row sm:flex-row items-start justify-between gap-3">
+                        <div class="space-y-1 min-w-0 flex-1">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <i data-lucide="layers" class="w-3.5 h-3.5 text-worten-red shrink-0"></i>
+                                <span>Tramo PVP Producto</span>
                             </span>
-                            <h4 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-worten-red transition-colors">
+                            <h4 class="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-worten-red transition-colors leading-snug">
                                 ${item.tierLabel}
                             </h4>
-                            ${item.description ? `<p class="text-[11px] font-mono text-slate-400">${item.description}</p>` : ''}
+                            ${item.description ? `<p class="text-[11px] font-mono text-slate-400 leading-relaxed break-words pt-0.5">${item.description}</p>` : ''}
                         </div>
 
-                        <div class="text-right shrink-0">
-                            <span class="block text-lg sm:text-xl font-extrabold text-slate-900">
+                        <div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0 gap-2">
+                            <span class="text-xl sm:text-2xl font-extrabold tracking-tight ${isMatched ? 'text-emerald-700' : 'text-slate-900'}">
                                 ${formatCurrency(item.warrantyPrice)}
                             </span>
-                            <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                            <span class="inline-block text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2.5 py-0.5 rounded-full">
                                 +${item.years} ${item.years === 1 ? 'año' : 'años'} extra
                             </span>
                         </div>
                     </div>
 
-                    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-mono font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200/80">
+                    <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-xs font-mono font-bold bg-slate-100 text-slate-800 px-3 py-1.5 rounded-lg border border-slate-200/80">
                                 SKU: ${item.sku}
                             </span>
                             <button type="button" onclick="copySku(event, '${item.sku}')" 
-                                class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-md transition-colors" 
+                                class="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200 rounded-lg transition-colors" 
                                 title="Copiar SKU">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <i data-lucide="copy" class="w-4 h-4"></i>
                             </button>
                         </div>
 
-                        <div class="flex items-center gap-2">
-                            ${isAdminMode ? `
-                                <button type="button" onclick="openEditPriceModal(event, ${item.id})" 
-                                    class="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold rounded-lg transition-colors border border-amber-300">
-                                    <i data-lucide="edit-2" class="w-3 h-3"></i>
-                                    <span>Editar Precio</span>
-                                </button>
-                            ` : `
-                                <span class="text-xs font-semibold text-worten-red opacity-80 group-hover:opacity-100 flex items-center gap-1">
-                                    <span>Ver coberturas</span>
-                                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                                </span>
-                            `}
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button type="button" onclick="openEditPriceModal(event, ${item.id})" 
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 active:bg-amber-200 text-amber-900 text-xs font-bold rounded-lg transition-colors border border-amber-300/80"
+                                title="Modificar precio de esta garantía">
+                                <i data-lucide="edit-2" class="w-3.5 h-3.5 text-amber-700"></i>
+                                <span>Editar</span>
+                            </button>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold text-worten-red bg-worten-lightred/70 rounded-lg">
+                                <span>Coberturas</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                            </span>
                         </div>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
         }
 
         function copySku(event, sku) {
@@ -1276,20 +1262,109 @@
         }
 
         // =========================================================================
-        // MODALS: COVERAGE & LEGAL
+        // DIRECT PRICE EDITING & PERSISTENCE
+        // =========================================================================
+        function openEditPriceModal(event, itemId) {
+            event.stopPropagation();
+
+            const item = warrantyData.find(w => w.id === itemId);
+            if (!item) return;
+
+            document.getElementById('editItemId').value = item.id;
+            document.getElementById('editCategoryLabel').textContent = item.category;
+            document.getElementById('editTierLabel').textContent = item.tierLabel;
+            document.getElementById('editDurationLabel').textContent = `+${item.years} ${item.years === 1 ? 'Año' : 'Años'}`;
+            document.getElementById('editSkuLabel').textContent = `SKU: ${item.sku}`;
+            document.getElementById('editNewPriceInput').value = item.warrantyPrice.toFixed(2);
+
+            document.getElementById('editPriceModal').classList.remove('hidden');
+            setTimeout(() => {
+                const input = document.getElementById('editNewPriceInput');
+                input.focus();
+                input.select();
+            }, 100);
+        }
+
+        function saveEditedPrice(event) {
+            event.preventDefault();
+            const id = parseInt(document.getElementById('editItemId').value, 10);
+            const rawInput = document.getElementById('editNewPriceInput').value.replace(',', '.');
+            const newPrice = parseFloat(rawInput);
+
+            if (isNaN(newPrice) || newPrice < 0) {
+                showToast('Por favor, introduce un precio válido.', 'error');
+                return;
+            }
+
+            const idx = warrantyData.findIndex(w => w.id === id);
+            if (idx !== -1) {
+                warrantyData[idx].warrantyPrice = Math.round(newPrice * 100) / 100;
+                saveWarrantyDataToLocal();
+                closeModal('editPriceModal');
+                if (selectedCategory) selectCategory(selectedCategory);
+                showToast(`Precio guardado: ${formatCurrency(warrantyData[idx].warrantyPrice)}`, 'success');
+            }
+        }
+
+        function resetToFactoryDefaults() {
+            localStorage.removeItem(STORAGE_KEY);
+            warrantyData = JSON.parse(JSON.stringify(DEFAULT_WARRANTY_DATA));
+            updateCustomBannerVisibility();
+            if (selectedCategory) selectCategory(selectedCategory);
+            showToast('Tarifas restauradas a los valores originales', 'info');
+        }
+
+        // =========================================================================
+        // GITHUB PERSISTENCE EXPORT (GENERATES SELF-CONTAINED UPDATED index.html)
+        // =========================================================================
+        function exportUpdatedHTMLForGitHub() {
+            const docClone = document.documentElement.cloneNode(true);
+            
+            const bannerClone = docClone.querySelector('#customChangesBanner');
+            if (bannerClone) bannerClone.classList.add('hidden');
+
+            const toastClone = docClone.querySelector('#toastContainer');
+            if (toastClone) toastClone.innerHTML = '';
+
+            // Replace data script content with updated array
+            const dataScriptClone = docClone.querySelector('#warranty-data-script');
+            if (dataScriptClone) {
+                const formattedJson = JSON.stringify(warrantyData, null, 4);
+                dataScriptClone.textContent = `\n        // Base de datos maestra de garantías (Actualizada el ${new Date().toLocaleDateString('es-ES')})\n        const DEFAULT_WARRANTY_DATA = ${formattedJson};\n    `;
+            }
+
+            const fullHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast('Archivo index.html descargado con tus precios guardados. Súbelo a GitHub para hacerlo permanente.', 'success');
+        }
+
+        // =========================================================================
+        // MODALS (COVERAGE & LEGAL INFO)
         // =========================================================================
         function openCoverageModal(itemId) {
-            const highlightBox = document.getElementById('modalWarrantyHighlight');
-            const subtitle = document.getElementById('modalSelectedWarrantySubtitle');
+            const highlightBox = document.getElementById('selectedWarrantyHighlight');
+            const subtitle = document.getElementById('coverageModalSubtitle');
 
-            if (itemId !== null) {
+            if (itemId !== null && itemId !== undefined) {
                 const item = warrantyData.find(w => w.id === itemId);
                 if (item) {
                     highlightBox.classList.remove('hidden');
-                    document.getElementById('modalWarrantyTitle').textContent = `${item.category} (${item.tierLabel})`;
-                    document.getElementById('modalWarrantySku').textContent = `SKU: ${item.sku}`;
-                    document.getElementById('modalWarrantyPrice').textContent = formatCurrency(item.warrantyPrice);
-                    subtitle.textContent = `Extensión de Garantía +${item.years} ${item.years === 1 ? 'Año' : 'Años'} | Worten Soluciona`;
+                    document.getElementById('modalSelectedCat').textContent = `${item.category} · Extensión +${item.years} ${item.years === 1 ? 'Año' : 'Años'}`;
+                    document.getElementById('modalSelectedTier').textContent = item.tierLabel;
+                    document.getElementById('modalSelectedDesc').textContent = item.description || '';
+                    document.getElementById('modalSelectedPrice').textContent = formatCurrency(item.warrantyPrice);
+                    document.getElementById('modalSelectedSku').textContent = `SKU: ${item.sku}`;
+                    subtitle.textContent = `Detalle de cobertura para extensión +${item.years} ${item.years === 1 ? 'año' : 'años'}`;
                 }
             } else {
                 highlightBox.classList.add('hidden');
@@ -1307,166 +1382,6 @@
 
         function closeModal(modalId) {
             document.getElementById(modalId).classList.add('hidden');
-        }
-
-        // =========================================================================
-        // ADMIN AUTHENTICATION & PRICE EDITING
-        // =========================================================================
-        function handleAdminButtonClick() {
-            if (isAdminMode) {
-                logoutAdmin();
-            } else {
-                document.getElementById('loginErrorMsg').classList.add('hidden');
-                document.getElementById('adminPasswordInput').value = '';
-                document.getElementById('adminLoginModal').classList.remove('hidden');
-                setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
-            }
-        }
-
-        function togglePasswordVisibility() {
-            const input = document.getElementById('adminPasswordInput');
-            const icon = document.getElementById('eyeIcon');
-            if (input.type === 'password') {
-                input.type = 'text';
-                icon.setAttribute('data-lucide', 'eye-off');
-            } else {
-                input.type = 'password';
-                icon.setAttribute('data-lucide', 'eye');
-            }
-            lucide.createIcons();
-        }
-        function submitAdminLogin(event) {
-            event.preventDefault();
-            const entered = document.getElementById('adminPasswordInput').value;
-            const isValid = verifyAdminCredentials(entered);
-            if (isValid) {
-                isAdminMode = true;
-                closeModal('adminLoginModal');
-                updateAdminUI();
-                if (selectedCategory) selectCategory(selectedCategory);
-                showToast('Modo Administrador desbloqueado correctamente', 'success');
-            } else {
-                document.getElementById('loginErrorMsg').classList.remove('hidden');
-            }
-        }
-
-        function logoutAdmin() {
-            isAdminMode = false;
-            updateAdminUI();
-            if (selectedCategory) selectCategory(selectedCategory);
-            showToast('Sesión de administrador cerrada', 'info');
-        }
-
-        function updateAdminUI() {
-            const banner = document.getElementById('adminBanner');
-            const btn = document.getElementById('adminToggleBtn');
-            const btnText = document.getElementById('adminBtnText');
-            const lockIcon = document.getElementById('adminLockIcon');
-
-            if (isAdminMode) {
-                banner.classList.remove('hidden');
-                btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
-                btn.classList.add('bg-amber-500', 'hover:bg-amber-600');
-                btnText.textContent = 'Admin Activo';
-                lockIcon.setAttribute('data-lucide', 'unlock');
-            } else {
-                banner.classList.add('hidden');
-                btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
-                btn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
-                btnText.textContent = 'Modo Admin';
-                lockIcon.setAttribute('data-lucide', 'lock');
-            }
-            lucide.createIcons();
-        }
-
-        function openEditPriceModal(event, itemId) {
-            event.stopPropagation();
-            if (!isAdminMode) return;
-
-            const item = warrantyData.find(w => w.id === itemId);
-            if (!item) return;
-
-            document.getElementById('editItemId').value = item.id;
-            document.getElementById('editCategoryLabel').textContent = item.category;
-            document.getElementById('editTierLabel').textContent = item.tierLabel;
-            document.getElementById('editDurationLabel').textContent = `+${item.years} ${item.years === 1 ? 'Año' : 'Años'}`;
-            document.getElementById('editSkuLabel').textContent = `SKU: ${item.sku}`;
-            document.getElementById('editNewPriceInput').value = item.warrantyPrice.toFixed(2);
-
-            document.getElementById('editPriceModal').classList.remove('hidden');
-            setTimeout(() => document.getElementById('editNewPriceInput').focus(), 100);
-        }
-
-        function saveEditedPrice(event) {
-            event.preventDefault();
-            const id = parseInt(document.getElementById('editItemId').value, 10);
-            const newPrice = parseFloat(document.getElementById('editNewPriceInput').value);
-
-            if (isNaN(newPrice) || newPrice < 0) {
-                showToast('Por favor, introduce un precio válido.', 'error');
-                return;
-            }
-
-            const idx = warrantyData.findIndex(w => w.id === id);
-            if (idx !== -1) {
-                warrantyData[idx].warrantyPrice = Math.round(newPrice * 100) / 100;
-                saveWarrantyDataToLocal();
-                closeModal('editPriceModal');
-                if (selectedCategory) selectCategory(selectedCategory);
-                showToast(`Precio actualizado a ${formatCurrency(warrantyData[idx].warrantyPrice)}`, 'success');
-            }
-        }
-
-        function resetToFactoryDefaults() {
-            localStorage.removeItem(STORAGE_KEY);
-            warrantyData = JSON.parse(JSON.stringify(DEFAULT_WARRANTY_DATA));
-            if (selectedCategory) selectCategory(selectedCategory);
-            showToast('Tarifas restauradas a los valores originales', 'info');
-        }
-
-        // =========================================================================
-        // GITHUB PERSISTENCE EXPORT (GENERATES SELF-CONTAINED UPDATED index.html)
-        // =========================================================================
-        function exportUpdatedHTMLForGitHub() {
-            // Clone the current document HTML and inject the updated warrantyData array
-            // directly into DEFAULT_WARRANTY_DATA so committing index.html to GitHub
-            // makes all price edits 100% permanent for all users!
-            const docClone = document.documentElement.cloneNode(true);
-            
-            // Reset UI states in clone to clean initial state
-            const adminBannerClone = docClone.querySelector('#adminBanner');
-            if (adminBannerClone) adminBannerClone.classList.add('hidden');
-            
-            const adminBtnClone = docClone.querySelector('#adminToggleBtn');
-            if (adminBtnClone) {
-                adminBtnClone.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all shadow-sm bg-slate-900 text-white hover:bg-slate-800';
-            }
-            const adminBtnTextClone = docClone.querySelector('#adminBtnText');
-            if (adminBtnTextClone) adminBtnTextClone.textContent = 'Modo Admin';
-
-            const toastClone = docClone.querySelector('#toastContainer');
-            if (toastClone) toastClone.innerHTML = '';
-
-            // Replace data script content with updated array
-            const dataScriptClone = docClone.querySelector('#warranty-data-script');
-            if (dataScriptClone) {
-                const formattedJson = JSON.stringify(warrantyData, null, 4);
-                dataScriptClone.textContent = `\n        // Master Warranty Database (Actualizado el ${new Date().toLocaleDateString('es-ES')})\n        const DEFAULT_WARRANTY_DATA = ${formattedJson};\n    `;
-            }
-
-            const fullHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
-            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'index.html';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            showToast('Archivo index.html descargado. Súbelo a tu repositorio de GitHub para hacer permanentes los cambios.', 'success');
         }
 
         // =========================================================================
