@@ -98,6 +98,10 @@
 
                 <!-- Right Actions: Legal Links & GitHub Export -->
                 <div class="flex items-center space-x-1.5 sm:space-x-3 shrink-0">
+                    <button onclick="document.getElementById('returnsSection').scrollIntoView({behavior:'smooth',block:'start'})" class="inline-flex items-center justify-center gap-1.5 p-2.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-white bg-worten-red hover:bg-red-700 active:bg-red-800 rounded-xl transition-colors" title="Cambios y devoluciones">
+                        <i data-lucide="undo-2" class="w-4 h-4"></i>
+                        <span class="hidden md:inline">Cambios y devoluciones</span>
+                    </button>
                     <button onclick="openLegalModal()" class="inline-flex items-center justify-center gap-1.5 p-2.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 rounded-xl transition-colors" title="Garantía Legal (UE / España)">
                         <i data-lucide="scale" class="w-4 h-4 text-worten-red"></i>
                         <span class="hidden md:inline">Garantía Legal (UE / España)</span>
@@ -332,6 +336,90 @@
 
             </section>
         </div>
+
+        <!-- Cambios y devoluciones (información al cliente, integrada sin imagen) -->
+        <section id="returnsSection" class="mt-6 sm:mt-8 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-8 scroll-mt-24">
+            <p class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400 text-right">Información al cliente</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Cambios y devoluciones</h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-2">Puede solicitar la devolución en cualquier tienda Worten o en <strong>canarias.worten.es</strong>, dentro de los siguientes plazos:</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-5">
+                <div class="bg-emerald-700 text-white rounded-2xl p-5">
+                    <p class="text-4xl sm:text-5xl font-extrabold">30 <span class="text-lg sm:text-xl font-bold">días naturales</span></p>
+                    <p class="font-bold mt-2">Con Tarjeta Worten Soluciona</p>
+                </div>
+                <div class="bg-slate-100 text-slate-900 rounded-2xl p-5">
+                    <p class="text-4xl sm:text-5xl font-extrabold">15 <span class="text-lg sm:text-xl font-bold">días naturales</span></p>
+                    <p class="font-bold mt-2">Sin Tarjeta Worten Soluciona</p>
+                </div>
+            </div>
+
+            <div class="bg-red-50 border border-red-100 rounded-xl px-4 py-3 mt-4 text-sm font-bold text-slate-800">
+                El reembolso se realiza en el mismo medio de pago utilizado.
+            </div>
+
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-7">Qué necesita para devolver</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
+                <div>
+                    <p class="font-extrabold text-slate-900"><span class="text-worten-red mr-2">01</span>Tarjeta o factura</p>
+                    <p class="text-sm text-slate-600 mt-1">Presente su Tarjeta Soluciona o la factura de compra.</p>
+                </div>
+                <div>
+                    <p class="font-extrabold text-slate-900"><span class="text-worten-red mr-2">02</span>Artículo sin señales de uso</p>
+                    <p class="text-sm text-slate-600 mt-1">En el mismo estado en que se vendió y con todos sus accesorios. Con embalaje original, salvo en grandes electrodomésticos.</p>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 border border-blue-100 rounded-xl px-4 py-3.5 mt-5">
+                <p class="text-sm font-extrabold text-slate-900">Productos con una cuenta registrada (Apple, Android, etc.)</p>
+                <p class="text-sm text-slate-600 mt-1">Aunque estén dentro del plazo, se envían al Servicio de Asistencia Técnica (SAT) para que autorice la devolución, porque están registrados a nombre del cliente.</p>
+            </div>
+
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-7">Artículos excluidos de devolución</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 mt-4">
+                <div class="border-l-4 border-worten-red pl-3">
+                    <p class="font-extrabold text-slate-900 text-sm">Grandes electrodomésticos</p>
+                    <p class="text-sm text-slate-600 mt-0.5">Frigoríficos, congeladores, cocinas, hornos, campanas extractoras, placas y vitrocerámicas, aires acondicionados, lavadoras, secadoras, lavasecadoras, centrifugadoras, lavavajillas, termos y calentadores.</p>
+                </div>
+                <div class="border-l-4 border-worten-red pl-3">
+                    <p class="font-extrabold text-slate-900 text-sm">Tarjetas de activación o descarga</p>
+                    <p class="text-sm text-slate-600 mt-0.5">Productos con activación en caja, como tarjetas Da y tarjetas de descarga.</p>
+                </div>
+                <div class="border-l-4 border-worten-red pl-3">
+                    <p class="font-extrabold text-slate-900 text-sm">Televisores de 50 pulgadas o más</p>
+                    <p class="text-sm text-slate-600 mt-0.5">Televisores con un tamaño igual o superior a 50 pulgadas.</p>
+                </div>
+                <div class="border-l-4 border-worten-red pl-3">
+                    <p class="font-extrabold text-slate-900 text-sm">Software y entretenimiento</p>
+                    <p class="text-sm text-slate-600 mt-0.5">CD, DVD, juegos y demás software o entretenimiento desprecintados y/o sin embalaje.</p>
+                </div>
+                <div class="border-l-4 border-worten-red pl-3">
+                    <p class="font-extrabold text-slate-900 text-sm">Higiene personal</p>
+                    <p class="text-sm text-slate-600 mt-0.5">Productos desprecintados o abiertos, incluidos auriculares y colchones.</p>
+                </div>
+                <div class="border-l-4 border-worten-red pl-3">
+                    <p class="font-extrabold text-slate-900 text-sm">Móviles y smartphones</p>
+                    <p class="text-sm text-slate-600 mt-0.5">Una vez abierta la caja.</p>
+                </div>
+                <div class="border-l-4 border-worten-red pl-3">
+                    <p class="font-extrabold text-slate-900 text-sm">Informática</p>
+                    <p class="text-sm text-slate-600 mt-0.5">Equipos con una cuenta asociada, ya iniciados o con cualquier tipo de uso.</p>
+                </div>
+                <div class="border-l-4 border-worten-red pl-3">
+                    <p class="font-extrabold text-slate-900 text-sm">Productos mezclados con otros</p>
+                    <p class="text-sm text-slate-600 mt-0.5">Artículos que, una vez entregados y por su naturaleza, se mezclan inseparablemente con otros productos.</p>
+                </div>
+                <div class="border-l-4 border-worten-red pl-3">
+                    <p class="font-extrabold text-slate-900 text-sm">Artículos bajo pedido</p>
+                    <p class="text-sm text-slate-600 mt-0.5">Cualquier artículo bajo pedido a proveedor.</p>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 mt-7 pt-4 space-y-2">
+                <p class="text-xs text-slate-500">El reembolso se realizará tras validar el cumplimiento de las condiciones de devolución, en tienda u online y mediante el mismo método de pago de la compra.</p>
+                <p class="text-xs text-slate-500">Este derecho de devolución es adicional a los derechos que la legislación vigente reconoce a los consumidores y usuarios en caso de falta de conformidad con el contrato.</p>
+            </div>
+        </section>
     </main>
 
     <!-- Footer -->
